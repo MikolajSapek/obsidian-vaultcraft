@@ -10,7 +10,9 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test:sh": "bash tests/sync-skill.test.sh"
+    "test:sh": "bash tests/sync-skill.test.sh",
+    "verify": "npm run typecheck && npm test && npm run lint && npm run build && node scripts/check-plugin-release.mjs",
+    "release:check": "node scripts/check-plugin-release.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

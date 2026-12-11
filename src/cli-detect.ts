@@ -1,9 +1,11 @@
 // Detects a local agent CLI (Claude Code or Codex) and reports its readiness.
 // Desktop only: uses Node child_process via require at runtime, no shell strings with user input.
+import type { EngineId } from './engine/types';
+import { cliNameError } from './engine/cli-name';
 import type { Engine } from './intake';
 
 export interface EngineStatus {
-  readonly engine: Engine;
+  readonly engine: EngineId;
   /** Absolute path of the binary that will be run, when found. */
   readonly path?: string;
   /** Version string printed by `<binary> --version`, when found. */
@@ -48,7 +50,7 @@ async function safeExists(deps: CliDeps, p: string): Promise<boolean> {
   try { return await deps.exists(p); } catch { return false; }
 }
 
-async function lookup(deps: CliDeps, bin: string): Promise<string | undefined> {
+async function lookup(deps: CliDeps, bin: Engine): Promise<string | undefined> {
   const out: string[] = [];
   try {
     if (deps.platform === 'win32') {
@@ -58,7 +60,7 @@ async function lookup(deps: CliDeps, bin: string): Promise<string | undefined> {
     }
   } catch { /* fall through to common locations */ }
   for (const line of out.map((l) => l.trim())) {
-    if (line && isAbsolutePath(line, deps.platform) && (await safeExists(deps, line))) return line;
+    if (line && cliNameError(bin, line, deps.platform) === null && isAbsolutePath(line, deps.platform) && (await safeExists(deps, line))) return line;
   }
   if (deps.platform === 'win32') return undefined;
   const dirs = [...POSIX_DIRS.map((d) => `${deps.home}/${d}`), ...POSIX_ABS_DIRS];
@@ -77,10 +79,12 @@ export async function detectCliWith(deps: CliDeps, engine: Engine, overridePath:
     let path: string | undefined;
     if (override) {
       if (!isAbsolutePath(override, deps.platform)) return { engine, found: false, error: 'CLI path must be absolute.' };
+      const nameError = cliNameError(engine, override, deps.platform);
+      if (nameError) return { engine, found: false, error: nameError };
       if (!(await safeExists(deps, override))) return { engine, found: false, error: `CLI not found at ${override}.` };
       path = override;
     } else {
-      path = await lookup(deps, bin);
+      path = await lookup(deps, engine);
       if (!path) return { engine, found: false, error: `${bin} not found. Install it or set the CLI path.` };
     }
     try {

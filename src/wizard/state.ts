@@ -23,6 +23,8 @@ export interface OsMaterial {
 export type Material = VaultMaterial | OsMaterial;
 
 export const STEP_LABELS = ['Materials', 'Vault', 'Details'] as const;
+/** Visually hidden heading of each step; it takes focus after a step renders. */
+export const STEP_HEADINGS = ['Add your materials', 'Choose the vault type and style', 'Name your vault'] as const;
 export const LAST_STEP = STEP_LABELS.length - 1;
 
 export interface WizardState {
@@ -115,4 +117,15 @@ export function stepForError(message: string): number {
 
 export function firstErrorStep(errors: readonly string[]): number {
   return errors.length === 0 ? 0 : Math.min(...errors.map(stepForError));
+}
+
+/** Why the Vault step cannot continue, or null. Mirrors the style rule of intake validation. */
+export function vaultStepError(state: WizardState): string | null {
+  return state.intake.styles.length === 0 ? 'Pick at least one explanation style.' : null;
+}
+
+/** Warning for an output folder that already holds notes; null when there is nothing to warn about. */
+export function existingFolderNotice(noteCount: number | null): string | null {
+  if (noteCount === null || noteCount === 0) return null;
+  return `Folder exists, ${noteCount} ${noteCount === 1 ? 'note' : 'notes'}. Files may be replaced.`;
 }

@@ -197,23 +197,31 @@
   height: var(--icon-s);
 }
 
-.vaultcraft-settings .vaultcraft-readiness.is-ready .vaultcraft-checks li,
 .vaultcraft-settings .vaultcraft-checks li.is-ok .vaultcraft-check-icon {
   color: var(--color-green);
 }
 
-.vaultcraft-settings .vaultcraft-readiness.is-ready .vaultcraft-check-label {
+.vaultcraft-settings .vaultcraft-check-state {
   color: var(--text-normal);
 }
 
 .vaultcraft-settings .setting-item .clickable-icon,
-.vaultcraft-settings .setting-item button {
+.vaultcraft-settings .setting-item button,
+.vaultcraft-settings .setting-item select,
+.vaultcraft-settings .vaultcraft-engine-controls button {
   min-height: 44px;
 }
 
-.vaultcraft-settings .vaultcraft-note {
+.vaultcraft-settings .vaultcraft-active-label {
+  padding-inline: var(--size-4-3);
   color: var(--text-muted);
   font-size: var(--font-ui-small);
+}
+
+/* Card headings are Setting headings: drop the row padding and border so the card head stays compact. */
+.vaultcraft-settings .vaultcraft-card-head .setting-item {
+  padding: 0;
+  border: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -244,4 +252,29 @@
 
 .vaultcraft-settings .vaultcraft-card-body .setting-item + .setting-item {
   border-top: 1px solid var(--background-modifier-border);
+}
+
+.vaultcraft-settings .vaultcraft-field-error,
+.vaultcraft-settings .vaultcraft-test-result {
+  padding: var(--size-4-1) 0;
+  font-size: var(--font-ui-small);
+}
+
+.vaultcraft-settings .vaultcraft-field-error {
+  color: var(--text-error);
+}
+
+.vaultcraft-settings .vaultcraft-test-result.is-ok {
+  padding-inline-start: var(--size-4-2);
+  border-inline-start: 2px solid var(--color-green);
+  color: var(--text-normal);
+}
+
+.vaultcraft-settings .vaultcraft-test-result.is-error {
+  color: var(--text-error);
+}
+
+.vaultcraft-settings .vaultcraft-field-error.is-empty,
+.vaultcraft-settings .vaultcraft-test-result.is-empty {
+  display: none;
 }

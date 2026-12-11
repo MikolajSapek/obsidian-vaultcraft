@@ -1,0 +1,466 @@
+/* vaultcraft build progress. Obsidian CSS variables only. */
+.vaultcraft-sidebar {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.vaultcraft-progress {
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-block-end: var(--size-4-8);
+  padding-inline: var(--size-4-1);
+  scrollbar-gutter: stable both-edges;
+}
+
+/* The footer takes the panel colour: no band. Buttons share the width inside the padding. */
+.vaultcraft-progress > .vaultcraft-footer {
+  position: sticky;
+  bottom: var(--size-4-8);
+  box-sizing: border-box;
+  width: 100%;
+  padding-block: var(--size-4-2) var(--size-4-3);
+  background: transparent;
+}
+
+.vaultcraft-progress > .vaultcraft-footer > .vaultcraft-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+}
+
+.vaultcraft-progress {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: var(--size-4-3);
+}
+
+/* Card header: status tag with a square marker on the left, engine and model on the right. */
+.vaultcraft-progress-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-4-2);
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-smaller);
+}
+
+.vaultcraft-progress-tag {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  font-weight: var(--font-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.vaultcraft-progress-marker {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--text-faint);
+}
+
+.vaultcraft-progress.is-running .vaultcraft-progress-marker {
+  background: var(--interactive-accent);
+  animation: vaultcraft-marker-spin 6s linear infinite;
+}
+
+.vaultcraft-progress.is-done .vaultcraft-progress-marker {
+  background: var(--color-green);
+}
+
+.vaultcraft-progress.is-failed .vaultcraft-progress-marker {
+  background: var(--text-error);
+}
+
+@keyframes vaultcraft-marker-spin {
+  from { transform: rotate(45deg); }
+  to { transform: rotate(405deg); }
+}
+
+.vaultcraft-progress-engine {
+  overflow: hidden;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vaultcraft-progress-title {
+  margin-top: var(--size-4-2);
+  color: var(--text-normal);
+  font-size: calc(var(--font-ui-large) * 1.375);
+  font-weight: var(--font-semibold);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.vaultcraft-progress-title:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+.vaultcraft-progress-path {
+  margin-top: calc(var(--size-4-1) * -2);
+  color: var(--text-muted);
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-smaller);
+  overflow-wrap: anywhere;
+}
+
+.vaultcraft-progress .is-hidden {
+  display: none;
+}
+
+/* Canvas: settled when done, grey and dim when stopped or failed. */
+.vaultcraft-progress.is-done .vaultcraft-thinking-canvas {
+  opacity: 0.5;
+}
+
+.vaultcraft-progress.is-stopped .vaultcraft-thinking-canvas,
+.vaultcraft-progress.is-failed .vaultcraft-thinking-canvas {
+  opacity: 0.22;
+  filter: grayscale(1);
+}
+
+/* One square per note, tinted like the square that flew out of the animation. */
+.vaultcraft-progress-mosaic {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.vaultcraft-progress-mosaic > i,
+.vaultcraft-progress-row > i {
+  display: block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: var(--vc-tint, var(--text-faint));
+}
+
+.vaultcraft-progress-row > i {
+  width: 8px;
+  height: 8px;
+}
+
+.vaultcraft-progress-result {
+  margin: 0;
+  color: var(--text-normal);
+  font-size: var(--font-ui-medium);
+}
+
+.vaultcraft-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--size-4-2);
+  color: var(--text-muted);
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.vaultcraft-progress-k {
+  margin-bottom: var(--size-4-2);
+  color: var(--text-muted);
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.vaultcraft-progress-think {
+  margin: 0;
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.vaultcraft-progress-caret {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-start: var(--size-2-2);
+  background: var(--vc-tint, var(--color-cyan));
+  vertical-align: 1px;
+}
+
+/* New notes: the newest in a tinted block, the three before it as fading rows. */
+.vaultcraft-progress-newest {
+  position: relative;
+  margin-bottom: var(--size-4-2);
+  padding: var(--size-4-3) var(--size-4-3) var(--size-4-3) var(--size-4-4);
+  background: color-mix(in srgb, var(--vc-tint) 9%, transparent);
+  animation: vaultcraft-note-in 200ms ease-out;
+}
+
+.vaultcraft-progress-newest::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 3px;
+  background: var(--vc-tint);
+}
+
+.vaultcraft-progress-newest > b {
+  display: block;
+  color: var(--text-normal);
+  font-size: var(--font-ui-medium);
+  font-weight: var(--font-semibold);
+}
+
+.vaultcraft-progress-newest > p {
+  margin: var(--size-2-2) 0 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  line-height: 1.5;
+}
+
+@keyframes vaultcraft-note-in {
+  from { transform: translateY(8px); }
+  to { transform: translateY(0); }
+}
+
+.vaultcraft-progress-row {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  padding-block: var(--size-4-1);
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+}
+
+.vaultcraft-progress-row > span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vaultcraft-progress-row > small {
+  flex: none;
+  color: var(--text-faint);
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-smaller);
+}
+
+.vaultcraft-progress-row.is-fade-0 { opacity: 0.7; }
+.vaultcraft-progress-row.is-fade-1 { opacity: 0.45; }
+.vaultcraft-progress-row.is-fade-2 { opacity: 0.3; }
+
+/* Details: mono caps, hollow square marker, hairline above. */
+.vaultcraft-progress-details {
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.vaultcraft-progress-details > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  min-height: 44px;
+  padding: 0;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-medium);
+  letter-spacing: 0.08em;
+  list-style: none;
+  text-transform: uppercase;
+}
+
+.vaultcraft-progress-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.vaultcraft-progress-details > summary::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border: 1.5px solid currentcolor;
+}
+
+.vaultcraft-progress-details[open] > summary::before {
+  background: currentcolor;
+}
+
+.vaultcraft-progress-details > summary:hover {
+  color: var(--text-normal);
+}
+
+.vaultcraft-progress-details > summary:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+/* Quiet text button: no box, no underline until hover. */
+.vaultcraft-progress-copy {
+  min-height: 44px;
+  margin-top: var(--size-4-1);
+  padding: 0 var(--size-4-2);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: var(--font-ui-small);
+  text-decoration: none;
+}
+
+.vaultcraft-progress-copy:hover,
+.vaultcraft-progress-copy:focus-visible {
+  color: var(--text-normal);
+  text-decoration: underline;
+}
+
+.vaultcraft-progress-copy[hidden] {
+  display: none;
+}
+
+.vaultcraft-progress-details[open] > summary {
+  margin-bottom: var(--size-4-2);
+}
+
+.vaultcraft-progress-log {
+  max-height: 30vh;
+  min-height: 120px;
+  overflow-y: auto;
+  padding: var(--size-4-3);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-l);
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  font-family: var(--font-monospace);
+  font-size: var(--font-smaller);
+  line-height: 1.5;
+}
+
+.vaultcraft-progress-log:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+.vaultcraft-progress-line {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.vaultcraft-progress-error {
+  position: relative;
+  padding: var(--size-4-3) var(--size-4-3) var(--size-4-3) var(--size-4-4);
+  background: color-mix(in srgb, var(--text-error) 9%, transparent);
+  color: var(--text-normal);
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-small);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.vaultcraft-progress-error::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 3px;
+  background: var(--text-error);
+}
+
+.vaultcraft-progress-error.is-empty {
+  display: none;
+}
+
+/* Buttons: square-ish, mono caps, a small glyph. */
+.vaultcraft-progress .vaultcraft-btn,
+.vaultcraft-progress .vaultcraft-quiet {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--size-4-2);
+  height: auto;
+  min-height: 44px;
+  border-radius: 2px;
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-medium);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.vaultcraft-progress .vaultcraft-btn {
+  border: 1px solid var(--background-modifier-border-hover);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-normal);
+}
+
+.vaultcraft-progress .vaultcraft-btn.mod-cta {
+  border: 0;
+  background: var(--interactive-accent);
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--interactive-accent) 70%, black);
+  color: var(--text-on-accent);
+}
+
+.vaultcraft-progress .vaultcraft-btn:disabled {
+  opacity: 0.5;
+}
+
+.vaultcraft-progress .vaultcraft-stop::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: currentcolor;
+}
+
+.vaultcraft-progress .vaultcraft-btn:not(.mod-cta).vaultcraft-retry::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid currentcolor;
+  transform: rotate(45deg);
+}
+
+.vaultcraft-progress .vaultcraft-btn.mod-cta::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: currentcolor;
+  transform: rotate(45deg);
+}
+
+.vaultcraft-progress .vaultcraft-quiet {
+  flex: 0 0 auto;
+  padding: 0 var(--size-4-2);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.vaultcraft-progress .vaultcraft-quiet:hover,
+.vaultcraft-progress .vaultcraft-quiet:focus-visible {
+  color: var(--text-normal);
+}
+
+.vaultcraft-progress .vaultcraft-btn:focus-visible,
+.vaultcraft-progress .vaultcraft-quiet:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vaultcraft-progress.is-running .vaultcraft-progress-marker {
+    animation: none;
+  }
+
+  .vaultcraft-progress-newest {
+    animation: none;
+  }
+}

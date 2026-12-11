@@ -4,6 +4,7 @@ import { ACCEPT_ATTR, extractDrop, keepSupported, wireDropZone } from './drop-zo
 import {
   addMaterials, goToStep, removeMaterial, type Material, type VaultMaterial,
 } from './state';
+import { missingText } from './engine-text';
 import { card, actionButton } from './ui';
 import { classify, formatSize } from '../sources';
 
@@ -45,9 +46,11 @@ export function renderEngineStrip(ctx: StepCtx, parent: HTMLElement): void {
   const strip = parent.createDiv({ cls: 'vaultcraft-engine' });
   strip.createSpan({ cls: 'vaultcraft-engine-name', text: `Engine: ${ctx.engine.label}` });
   const st = ctx.engine.status;
-  const text = st === null ? 'Checking...' : st.found ? `Ready${st.version ? `, v${st.version.replace(/^v/, '')}` : ''}` : 'Not found';
+  const text = st === null ? 'Checking...' : st.found ? `Ready${st.version ? `, v${st.version.replace(/^v/, '')}` : ''}` : missingText(st);
   const cls = st === null ? 'is-pending' : st.found ? 'is-ready' : 'is-missing';
-  strip.createSpan({ cls: `vaultcraft-engine-status ${cls}`, text });
+  const status = strip.createSpan({ cls: `vaultcraft-engine-status ${cls}`, attr: { title: st?.error ?? '' } });
+  if (st?.found) setIcon(status.createSpan({ cls: 'vaultcraft-engine-ok', attr: { 'aria-hidden': 'true' } }), 'check');
+  status.createSpan({ text });
   actionButton(ctx, strip, 'Change', () => ctx.openSettings(), 'vaultcraft-link');
 }
 

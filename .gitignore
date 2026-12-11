@@ -2,3 +2,5 @@ node_modules/
 main.js
 coverage/
 .skill-sync.*
+styles.css
+docs/HANDOFF.md

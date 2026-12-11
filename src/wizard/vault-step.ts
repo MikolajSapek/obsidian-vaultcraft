@@ -3,7 +3,8 @@ import type { StepCtx } from './ctx';
 import {
   DEPTHS, FLASHCARDS, FORMATS, LANGUAGES, STYLES, TEMPLATES, VAULT_TYPES, type Intake, type VaultType,
 } from '../intake';
-import { goToStep, patchIntake, toggleStyle, withType } from './state';
+import { optionLabel } from './option-labels';
+import { goToStep, patchIntake, toggleStyle, vaultStepError, withType } from './state';
 import { actionButton, card } from './ui';
 
 const TYPE_TEXT: Readonly<Record<VaultType, readonly [string, string]>> = {
@@ -42,7 +43,7 @@ function dropdown<T extends string>(
   key: keyof Intake,
 ): void {
   new Setting(parent).setName(name).addDropdown((dd: DropdownComponent) => {
-    for (const item of list) dd.addOption(item, item);
+    for (const item of list) dd.addOption(item, optionLabel(key, item));
     dd.setValue(value).onChange((v) => {
       if (isOneOf(list, v)) ctx.commit(patchIntake(ctx.state, { [key]: v }), false);
     });
@@ -51,7 +52,7 @@ function dropdown<T extends string>(
 
 function renderChoices(ctx: StepCtx, parent: HTMLElement): void {
   const i = ctx.state.intake;
-  const body = card(parent, 'Output', 'How the notes are written.');
+  const body = card(parent, 'Note style', 'How the notes are written.');
   dropdown(ctx, body, 'Format', FORMATS, i.format, 'format');
   dropdown(ctx, body, 'Depth', DEPTHS, i.depth, 'depth');
   dropdown(ctx, body, 'Language', LANGUAGES, i.language, 'language');
@@ -65,7 +66,7 @@ function renderStyles(ctx: StepCtx, parent: HTMLElement): void {
   for (const style of STYLES) {
     const on = ctx.state.intake.styles.includes(style);
     const chip = row.createEl('button', {
-      cls: `vaultcraft-chip${on ? ' is-on' : ''}`, text: style,
+      cls: `vaultcraft-chip${on ? ' is-on' : ''}`, text: optionLabel('styles', style),
       attr: { type: 'button', 'aria-pressed': String(on), 'data-focus-key': `style-${style}` },
     });
     ctx.listen(chip, 'click', () => ctx.commit(toggleStyle(ctx.state, style), true));
@@ -78,5 +79,8 @@ export function renderVault(ctx: StepCtx, parent: HTMLElement): void {
   renderStyles(ctx, parent);
   const foot = parent.createDiv({ cls: 'vaultcraft-footer' });
   actionButton(ctx, foot, 'Back', () => ctx.commit(goToStep(ctx.state, 0), true), 'vaultcraft-link');
-  actionButton(ctx, foot, 'Next', () => ctx.commit(goToStep(ctx.state, 2), true), 'vaultcraft-btn mod-cta');
+  const blocker = vaultStepError(ctx.state);
+  if (blocker) foot.createSpan({ cls: 'vaultcraft-hint', text: blocker });
+  const next = actionButton(ctx, foot, 'Next', () => ctx.commit(goToStep(ctx.state, 2), true), 'vaultcraft-btn mod-cta');
+  next.disabled = blocker !== null;
 }

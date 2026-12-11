@@ -1,7 +1,8 @@
 import { Setting } from 'obsidian';
 import { buildGate, type StepCtx } from './ctx';
-import { goToStep, patchIntake, withName, outputFor, type WizardState } from './state';
-import { actionButton, card, errorList } from './ui';
+import { countNotes } from './build';
+import { existingFolderNotice, goToStep, patchIntake, withName, outputFor, type WizardState } from './state';
+import { actionButton, card } from './ui';
 
 const NO_RUSH = 'no rush';
 
@@ -57,26 +58,43 @@ function renderForm(ctx: StepCtx, parent: HTMLElement, quiet: Quiet): void {
 function summary(ctx: StepCtx): string {
   const { intake, materials } = ctx.state;
   const n = materials.length;
+  const type = intake.vaultType.charAt(0).toUpperCase() + intake.vaultType.slice(1);
   return [
-    `${n} file${n === 1 ? '' : 's'}`, intake.vaultType, intake.format, intake.language,
-    `into ${intake.outputFolder || '(no folder yet)'}`,
-  ].join(', ');
+    `${n} file${n === 1 ? '' : 's'}.`,
+    `${type} vault, ${intake.format.toLowerCase()}, ${intake.language}.`,
+    `Saved to ${intake.outputFolder || '(no folder yet)'}.`,
+  ].join(' ');
+}
+
+function folderNotice(ctx: StepCtx): string | null {
+  return existingFolderNotice(countNotes(ctx.app, ctx.state.intake.outputFolder));
 }
 
 export function renderDetails(ctx: StepCtx, parent: HTMLElement): void {
-  errorList(parent, ctx.state.errors);
   let refresh = (): void => undefined;
   const quiet: Quiet = (next) => {
     ctx.commit(next, false);
     refresh();
   };
   renderForm(ctx, parent, quiet);
+  const warnEl = parent.createDiv({ cls: 'vaultcraft-warning', attr: { role: 'status' } });
   const sumEl = card(parent, 'Summary').createDiv({ cls: 'vaultcraft-summary', text: summary(ctx) });
-  refresh = () => sumEl.setText(summary(ctx));
+  refresh = () => {
+    sumEl.setText(summary(ctx));
+    const notice = folderNotice(ctx);
+    warnEl.setText(notice ?? '');
+    warnEl.toggleClass('is-empty', notice === null);
+  };
+  refresh();
+  if (ctx.apiNote) parent.createDiv({ cls: 'vaultcraft-hint', text: ctx.apiNote });
   const foot = parent.createDiv({ cls: 'vaultcraft-footer' });
   actionButton(ctx, foot, 'Back', () => ctx.commit(goToStep(ctx.state, 1), true), 'vaultcraft-link');
   const gate = buildGate(ctx);
   if (gate.disabled) foot.createSpan({ cls: 'vaultcraft-hint', text: gate.reason });
+  const st = ctx.engine.status;
+  if (gate.disabled && st !== null && !st.found) {
+    actionButton(ctx, foot, 'Change', () => ctx.openSettings(), 'vaultcraft-link vaultcraft-link-inline');
+  }
   const build = actionButton(ctx, foot, 'Build vault', () => ctx.startBuild(), 'vaultcraft-btn mod-cta');
   build.disabled = gate.disabled;
 }

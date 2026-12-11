@@ -55,6 +55,26 @@ describe('parseSettings', () => {
   });
 });
 
+describe('hardening', () => {
+  it('drops a Codex model string that could smuggle a flag', () => {
+    for (const bad of ['--oss', 'a b', 'x;y', '$(id)']) {
+      expect(parseSettings({ models: { codex: bad } }).models.codex, bad).toBe('');
+    }
+    expect(parseSettings({ models: { codex: 'gpt-5.1-codex' } }).models.codex).toBe('gpt-5.1-codex');
+  });
+  it('sanitizeOutputParent reuses the intake path rules', () => {
+    for (const bad of ['.obsidian/x', 'a/.hidden', 'a:b', 'a\u0000b', 'a/b.', 'C:/x', 'a?b']) {
+      expect(sanitizeOutputParent(bad), JSON.stringify(bad)).toBe('vaultcraft');
+    }
+    expect(sanitizeOutputParent('notes/ai')).toBe('notes/ai');
+  });
+  it('rejects a segment equal to the vault config folder name', () => {
+    expect(sanitizeOutputParent('config', 'config')).toBe('vaultcraft');
+    expect(sanitizeOutputParent('a/Config/b', 'config')).toBe('vaultcraft');
+    expect(sanitizeOutputParent('a/b', 'config')).toBe('a/b');
+  });
+});
+
 describe('helpers', () => {
   it('isEngine', () => {
     expect(isEngine('claude')).toBe(true);

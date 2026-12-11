@@ -94,7 +94,7 @@ export function normaliseFolder(raw: string): string {
 }
 
 /** First problem with a vault-relative path, or null. `label` is e.g. "Output folder". */
-function pathError(label: string, raw: string): string | null {
+export function pathError(label: string, raw: string): string | null {
   const s = nfkc(raw);
   if (CONTROL.test(s)) return `${label} contains control characters.`;
   const unified = s.trim().replace(/\\/g, '/');
@@ -186,9 +186,9 @@ const joinPath = (root: string, rel: string): string => `${root.replace(/[/\\]+$
 
 /**
  * Build the prompt sent to the CLI: the SKILL.md VAULTCRAFT_HANDOFF block with
- * LOCKED PARAMETERS. skillDir and vaultRoot are absolute paths.
+ * LOCKED PARAMETERS. skillDir and vaultRoot are absolute paths; configDir is the vault configuration folder name.
  */
-export function buildHandoffPrompt(intake: Intake, skillDir: string, vaultRoot: string): string {
+export function buildHandoffPrompt(intake: Intake, skillDir: string, vaultRoot: string, configDir: string): string {
   const params: ReadonlyArray<readonly [string, string]> = [
     ['SKILL_DIR', skillDir],
     ['vault_type', intake.vaultType],
@@ -211,7 +211,8 @@ export function buildHandoffPrompt(intake: Intake, skillDir: string, vaultRoot: 
     'VAULTCRAFT_HANDOFF: intake complete, banner already shown, do NOT reprint the banner,',
     'do NOT run Phase 1 AskUserQuestion. Start at Phase 0 with these LOCKED PARAMETERS:',
     ...params.map(([k, v]) => `- ${k}: ${v}`),
+    'Never link to hidden files (names starting with ".", such as .vault-progress.md) from any note; keep scratch files only under <vault_path>/.vaultcraft/.',
     'Run the full phase pipeline and write the vault. Print status footers as specified.',
-    'Write files only inside vault_path. Do not create or edit any .obsidian folder.',
+    `Write files only inside vault_path. Do not create or edit any ${configDir} folder.`,
   ].join('\n');
 }
