@@ -184,9 +184,13 @@ describe('createCliRunner hardening', () => {
       stdout: new EventEmitter(), stderr: new EventEmitter(),
       kill: () => true,
     });
-    const p = createCliRunner('claude', FAKE, '', { spawn: () => child as never, killGroup: () => undefined })
+    // Emit only after the runner has spawned and attached its listeners; a fixed delay raced with async setup.
+    const spawn = (): never => {
+      setTimeout(() => child.emit('error', Object.assign(new Error('spawn x ENOENT'), { code: 'ENOENT' })), 10);
+      return child as never;
+    };
+    const p = createCliRunner('claude', FAKE, '', { spawn, killGroup: () => undefined })
       .run(job, () => undefined, new AbortController().signal);
-    setTimeout(() => child.emit('error', Object.assign(new Error('spawn x ENOENT'), { code: 'ENOENT' })), 10);
     const res = await Promise.race([p, new Promise<string>((r) => setTimeout(() => r('hung'), 2000))]);
     expect(res).toMatchObject({ ok: false });
   });

@@ -2,7 +2,7 @@
 
 Turn your slides, lecture notes, papers and project documents into a linked, visual study vault inside Obsidian, built by Claude Code or Codex on your computer, or by your own API key.
 
-**Version 0.1.1** · Desktop only · Apache-2.0
+**Version 0.1.2** · Desktop only · Apache-2.0
 
 <!-- Screenshots go in docs/images/ and are linked here as ./docs/images/<name>.png -->
 
@@ -54,6 +54,21 @@ Your files are untrusted input: a PDF or note can contain text that tries to ste
 - The API key engine reads only the files you added in the wizard: Markdown, text and PDF. PowerPoint and Word files are skipped in this mode; it writes only Markdown, Canvas, Base and JSON files inside the output folder.
 - With a CLI engine, the plugin starts that CLI as a child process. It reads and writes files inside your vault folder; the CLI itself may touch other places on your computer according to your account's permissions.
 - API keys are stored in Obsidian SecretStorage, not in the plugin's data file.
+
+## What the plugin can access
+
+The Obsidian directory review flags these capabilities. Each one is here, with the reason.
+
+- **Files through Node.js `fs`, also outside the vault.** Needed for the CLI engines and for path safety:
+  - finding the `claude` or `codex` binary in your `PATH` and usual install folders (read-only checks);
+  - writing the bundled skill into this plugin's folder in the vault configuration folder before a run;
+  - creating the output folder and listing the notes the CLI wrote, so the sidebar can show them;
+  - resolving real paths (symlinks) so the API key engine writes only inside the vault.
+
+  The plugin does not read or write anything else outside the vault. A CLI you run may, under that CLI's own permissions (see Safety model).
+- **Child processes.** Only the `claude` or `codex` CLI you chose, plus `taskkill` on Windows to stop it.
+- **List of vault files.** The wizard lists vault files so you can pick materials, and after a run the plugin lists notes in the output folder to clean up empty runs. File contents are read only for files you add.
+- **Clipboard.** Write-only: the Copy error and Copy prompt buttons in the sidebar put text on the clipboard when you click them. The plugin never reads the clipboard.
 
 ## Install
 

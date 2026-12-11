@@ -7,8 +7,8 @@ export interface CleanupDeps {
   trash(path: string): Promise<boolean>;
   /** Hard removal, used only when trashing fails. */
   removePath(path: string): Promise<void>;
-  /** Vault-relative paths of notes that may hold a link to the hidden progress file. */
-  notePaths(): string[];
+  /** Vault-relative paths of notes under `root` that may hold a link to the hidden progress file. */
+  notePaths(root: string): string[];
   read(path: string): Promise<string>;
   rewrite(path: string, fn: (text: string) => string): Promise<void>;
 }
@@ -23,7 +23,7 @@ export async function cleanupRun(deps: CleanupDeps, outputFolder: string): Promi
     if (!(await deps.exists(path))) continue;
     if (!(await deps.trash(path))) await deps.removePath(path);
   }
-  for (const path of deps.notePaths()) {
+  for (const path of deps.notePaths(root)) {
     if (!path.startsWith(`${root}/`)) continue;
     const text = await deps.read(path);
     if (stripHiddenLinks(text) !== text) await deps.rewrite(path, stripHiddenLinks);

@@ -1,4 +1,4 @@
-import { App, Notice, PluginSettingTab, SecretComponent, Setting, setIcon } from 'obsidian';
+import { App, Notice, PluginSettingTab, SecretComponent, requireApiVersion, Setting, setIcon, type SettingDefinitionItem } from 'obsidian';
 import type { EngineStatus } from './cli-detect';
 import {
   API_PRESETS, PRESET_INFO, PROVIDER_LABELS, SECRET_PREFIX, apiHost, defaultsFor, hostNeedsApproval, isOwnSecretName, validateBaseUrl, type ApiPreset, type ApiProvider, type ApiSettings,
@@ -10,6 +10,8 @@ import { testConnection } from './engine/api/test-connection';
 import type { EngineId } from './engine/types';
 import type { Engine } from './intake';
 import type VaultcraftPlugin from './main';
+import { SettingsDefinitions } from './settings-definitions';
+import { paintChecks, type Check } from './settings-ui';
 import { markTextRows } from './wizard/ui';
 import { CLAUDE_MODELS, ENGINE_IDS, ENGINE_LABELS, parseBudgetInput, sanitizeOutputParent } from './settings-model';
 
@@ -30,24 +32,6 @@ const STEPS = [
 ];
 
 let uid = 0;
-
-/** Name, state, and the label shown when it is not satisfied (default "Missing"). */
-type Check = readonly [name: string, ok: boolean, off?: string];
-
-/** Readiness list: the success colour is on the icon only, the words stay in the normal text colour. */
-function paintChecks(host: HTMLElement, checks: readonly Check[]): void {
-  host.empty();
-  host.toggleClass('is-ready', checks.every(([, ok]) => ok));
-  host.createDiv({ cls: 'vaultcraft-readiness-title', text: 'Readiness' });
-  const list = host.createEl('ul', { cls: 'vaultcraft-checks' });
-  for (const [name, ok, off] of checks) {
-    const li = list.createEl('li', { cls: ok ? 'is-ok' : 'is-missing' });
-    const icon = li.createSpan({ cls: 'vaultcraft-check-icon', attr: { 'aria-hidden': 'true' } });
-    setIcon(icon, ok ? 'check' : 'minus');
-    li.createSpan({ cls: 'vaultcraft-check-label', text: name });
-    li.createSpan({ cls: 'vaultcraft-check-state', text: ok ? 'Ready' : (off ?? 'Missing') });
-  }
-}
 
 /** Accessible tab list: roving tabindex, arrow keys, selection follows focus. */
 function renderTabs<T extends string>(
@@ -106,9 +90,28 @@ export class VaultcraftSettingTab extends PluginSettingTab {
   /** Bumped on every render so late status replies cannot paint stale DOM. */
   private renderId = 0;
 
+  private readonly definitions: SettingsDefinitions;
+
   constructor(app: App, private readonly plugin: VaultcraftPlugin) {
     super(app, plugin);
     this.engineTab = plugin.settings.engine;
+    this.definitions = new SettingsDefinitions({
+      app, plugin, containerEl: this.containerEl, update: () => { if (requireApiVersion('1.13.0')) this.update(); },
+      refreshDomState: () => { if (requireApiVersion('1.13.0')) this.refreshDomState(); },
+    });
+  }
+
+  /** Obsidian 1.13+: declarative, searchable settings. 1.11-1.12 never call this and use display(). */
+  getSettingDefinitions(): SettingDefinitionItem[] {
+    return this.definitions.build();
+  }
+
+  getControlValue(key: string): unknown {
+    return this.definitions.getValue(key);
+  }
+
+  setControlValue(key: string, value: unknown): Promise<void> {
+    return this.definitions.setValue(key, value);
   }
 
   display(): void {

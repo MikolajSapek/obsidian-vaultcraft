@@ -1,4 +1,4 @@
-import type { App } from 'obsidian';
+import { TFile, Vault, type App } from 'obsidian';
 import type { CleanupDeps, EmptyOutputDeps } from './run-cleanup';
 
 type Fs = App['vault']['adapter'];
@@ -34,7 +34,15 @@ export function appCleanupDeps(app: App): CleanupDeps {
     exists: (p) => adapter.exists(p),
     trash: trashPath(adapter),
     removePath: removeAny(adapter),
-    notePaths: () => vault.getMarkdownFiles().map((f) => f.path),
+    notePaths: (root) => {
+      const folder = vault.getFolderByPath(root);
+      if (!folder) return [];
+      const paths: string[] = [];
+      Vault.recurseChildren(folder, (f) => {
+        if (f instanceof TFile && f.extension === 'md') paths.push(f.path);
+      });
+      return paths;
+    },
     read: async (p) => {
       const file = vault.getFileByPath(p);
       return file ? vault.cachedRead(file) : '';

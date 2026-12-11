@@ -278,3 +278,47 @@
 .vaultcraft-settings .vaultcraft-test-result.is-empty {
   display: none;
 }
+
+/* Declarative settings (Obsidian 1.13+): native rows, plugin-only tweaks. */
+.vaultcraft-defs .setting-item-control .vaultcraft-mono {
+  max-width: 14em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vaultcraft-defs .setting-item-control input[type='text'] {
+  min-width: 14em;
+}
+
+.vaultcraft-defs .vaultcraft-engine-controls,
+.vaultcraft-defs .setting-item-control .vaultcraft-dot {
+  margin-inline-start: var(--size-4-2);
+}
+
+.vaultcraft-defs .vaultcraft-steps {
+  margin: var(--size-4-2) 0 0;
+  padding-inline-start: var(--size-4-5);
+  color: var(--text-normal);
+  font-size: var(--font-ui-small);
+}
+
+.vaultcraft-defs .vaultcraft-path-row {
+  margin-top: var(--size-4-1);
+  overflow-wrap: anywhere;
+}
+
+.vaultcraft-defs .vaultcraft-readiness-row .setting-item-control {
+  flex: 1 1 50%;
+  justify-content: flex-start;
+}
+
+.vaultcraft-defs .vaultcraft-readiness {
+  width: 100%;
+  padding: 0;
+  border: 0;
+}
+
+.vaultcraft-defs .vaultcraft-test-result {
+  margin-top: var(--size-4-1);
+}
