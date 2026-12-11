@@ -1,0 +1,25 @@
+{
+  "name": "obsidian-vaultcraft",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Obsidian plugin: build a linked study vault from your slides, notes and papers with vaultcraft.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs production",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test:sh": "bash tests/sync-skill.test.sh"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "0.28.1",
+    "eslint": "^9.39.5",
+    "eslint-plugin-obsidianmd": "^0.6.0",
+    "obsidian": "1.13.1",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^3.2.0"
+  }
+}
