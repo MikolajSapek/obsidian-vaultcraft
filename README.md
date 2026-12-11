@@ -4,7 +4,9 @@ Turn your slides, lecture notes, papers and project documents into a linked, vis
 
 **Version 0.1.2** · Desktop only · Apache-2.0
 
-<!-- Screenshots go in docs/images/ and are linked here as ./docs/images/<name>.png -->
+![vaultcraft builds a study vault on the desktop; the finished vault opens in Obsidian on any device](https://raw.githubusercontent.com/MikolajSapek/obsidian-vaultcraft/main/docs/images/promo/hero.gif)
+
+The plugin runs on desktop. The vault it builds is plain Markdown, so it opens in Obsidian on your phone too.
 
 ## What it does
 
