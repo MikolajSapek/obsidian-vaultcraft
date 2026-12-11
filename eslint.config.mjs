@@ -7,7 +7,7 @@ export default defineConfig([
   {
     languageOptions: {
       parserOptions: {
-        projectService: { allowDefaultProject: ['eslint.config.*', 'build.mjs'] },
+        projectService: { allowDefaultProject: ['eslint.config.*', 'build.mjs', 'scripts/*.mjs'] },
       },
     },
   },

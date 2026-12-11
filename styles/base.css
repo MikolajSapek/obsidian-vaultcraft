@@ -1,0 +1,19 @@
+.vaultcraft-wizard .vaultcraft-sources {
+  width: 100%;
+  min-height: calc(var(--size-4-8) * 2);
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-small);
+}
+
+.vaultcraft-wizard .vaultcraft-errors {
+  margin: var(--size-4-2) 0;
+  padding-left: var(--size-4-6);
+  color: var(--text-error);
+}
+
+.vaultcraft-wizard .vaultcraft-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-4);
+}

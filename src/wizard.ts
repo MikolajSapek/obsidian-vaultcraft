@@ -1,215 +1,155 @@
-import { App, FileSystemAdapter, Modal, Notice, Setting, type DropdownComponent } from 'obsidian';
+import { App, Modal, Notice } from 'obsidian';
+import { detectCli, type EngineStatus } from './cli-detect';
+import { buildHandoffPrompt, validateIntake, type Engine } from './intake';
+import { buildGate, type EngineView, type StepCtx } from './wizard/ctx';
+import { materialise, vaultRootPath } from './wizard/build';
+import { renderDetails } from './wizard/details-step';
+import { renderMaterials } from './wizard/materials-step';
+import { renderStepper } from './wizard/stepper';
 import {
-  DEPTHS, FLASHCARDS, FORMATS, LANGUAGES, STYLES, TEMPLATES, VAULT_TYPES,
-  buildHandoffPrompt, defaultIntake, validateIntake,
-  type Intake, type Style, type VaultType,
-} from './intake';
-import type { VaultcraftSettings } from './settings';
+  firstErrorStep, goToStep, initialState, sourcePaths, type WizardState,
+} from './wizard/state';
+import { renderVault } from './wizard/vault-step';
 
 const SKILL_DIR_PLACEHOLDER = '<skill dir TBD>';
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : 'Unexpected error';
+const ENGINE_LABELS: Readonly<Record<Engine, string>> = { claude: 'Claude Code', codex: 'Codex' };
+
+/** The slice of the plugin the wizard needs. */
+export interface WizardSettings {
+  readonly engine: Engine;
+  readonly defaultOutputParent: string;
+  readonly cliPaths?: Partial<Record<Engine, string>>;
 }
 
-function includes<T extends string>(list: readonly T[], value: string): value is T {
-  return (list as readonly string[]).includes(value);
+export interface WizardHost {
+  readonly settings: WizardSettings;
+  getEngineStatus?(engine: Engine, force?: boolean): Promise<EngineStatus>;
 }
 
-function fillDropdown<T extends string>(
-  dd: DropdownComponent, list: readonly T[], current: T, onPick: (v: T) => void,
-): void {
-  for (const item of list) dd.addOption(item, item);
-  dd.setValue(current).onChange((v) => {
-    if (includes(list, v)) onPick(v);
-  });
+interface SettingsApi {
+  open(): void;
+  openTabById(id: string): void;
 }
 
-export class VaultcraftWizard extends Modal {
-  private intake: Intake;
-  private outputEdited = false;
-  private outputInput: HTMLInputElement | null = null;
-  private sourcesArea: HTMLTextAreaElement | null = null;
-  private errorsEl: HTMLElement | null = null;
+const errorMessage = (e: unknown): string => (e instanceof Error ? e.message : 'Unexpected error');
 
-  constructor(app: App, private readonly settings: VaultcraftSettings) {
+export class VaultcraftWizard extends Modal implements StepCtx {
+  private current: WizardState;
+  private status: EngineStatus | null = null;
+  private busy = false;
+  private abort = new AbortController();
+  private readonly host: WizardHost;
+  private body: HTMLElement | null = null;
+
+  constructor(app: App, host: WizardHost | WizardSettings) {
     super(app);
-    this.intake = this.withOutput(defaultIntake('studies'));
+    this.host = 'settings' in host ? host : { settings: host };
+    this.current = initialState(this.host.settings.defaultOutputParent);
+  }
+
+  get state(): WizardState { return this.current; }
+  get building(): boolean { return this.busy; }
+  get defaultOutputParent(): string { return this.host.settings.defaultOutputParent; }
+  get engine(): EngineView {
+    const engine = this.host.settings.engine;
+    return { engine, label: ENGINE_LABELS[engine], status: this.status };
   }
 
   onOpen(): void {
+    this.abort = new AbortController();
     this.modalEl.addClass('vaultcraft-wizard');
+    this.setTitle('Build vault');
     this.render();
+    void this.refreshEngine();
+    window.addEventListener('focus', () => { void this.refreshEngine(); }, { signal: this.abort.signal });
   }
 
   onClose(): void {
-    this.outputInput = null;
-    this.sourcesArea = null;
-    this.errorsEl = null;
+    this.abort.abort();
+    this.body = null;
     this.contentEl.empty();
   }
 
-  private update(patch: Partial<Intake>): void {
-    this.intake = { ...this.intake, ...patch };
+  listen<K extends keyof HTMLElementEventMap>(
+    el: HTMLElement, type: K, handler: (ev: HTMLElementEventMap[K]) => void,
+  ): void {
+    el.addEventListener(type, handler, { signal: this.abort.signal });
   }
 
-  private outputFor(name: string): string {
-    const parent = this.settings.defaultOutputParent.trim().replace(/^\/+|\/+$/g, '');
-    const trimmed = name.trim().replace(/^\/+/, '');
-    return [parent, trimmed].filter(Boolean).join('/');
+  commit(next: WizardState, render: boolean): void {
+    this.current = next;
+    if (render) this.render();
   }
 
-  private withOutput(intake: Intake): Intake {
-    return { ...intake, outputFolder: this.outputFor(intake.name) };
-  }
-
-  private render(): void {
-    const { contentEl } = this;
-    contentEl.empty();
-    contentEl.createEl('h2', { text: 'Build vault' });
-    this.renderChoices(contentEl);
-    this.renderStyles(contentEl);
-    this.renderDetails(contentEl);
-    this.renderSources(contentEl);
-    this.errorsEl = contentEl.createEl('ul', { cls: 'vaultcraft-errors' });
-    this.renderButtons(contentEl);
-  }
-
-  private renderChoices(el: HTMLElement): void {
-    new Setting(el).setName('Vault type').addDropdown((dd) =>
-      fillDropdown(dd, VAULT_TYPES, this.intake.vaultType, (v) => this.changeType(v)));
-    new Setting(el).setName('Format').addDropdown((dd) =>
-      fillDropdown(dd, FORMATS, this.intake.format, (v) => this.update({ format: v })));
-    new Setting(el).setName('Depth').addDropdown((dd) =>
-      fillDropdown(dd, DEPTHS, this.intake.depth, (v) => this.update({ depth: v })));
-    new Setting(el).setName('Language').addDropdown((dd) =>
-      fillDropdown(dd, LANGUAGES, this.intake.language, (v) => this.update({ language: v })));
-    if (this.intake.vaultType === 'studies' || this.intake.vaultType === 'teaching') {
-      new Setting(el).setName('Templates').addDropdown((dd) =>
-        fillDropdown(dd, TEMPLATES, this.intake.templates, (v) => this.update({ templates: v })));
-    }
-    new Setting(el).setName('Flashcards').addDropdown((dd) =>
-      fillDropdown(dd, FLASHCARDS, this.intake.flashcards, (v) => this.update({ flashcards: v })));
-  }
-
-  private changeType(type: VaultType): void {
-    const d = defaultIntake(type);
-    this.intake = {
-      ...this.intake,
-      vaultType: type,
-      format: d.format,
-      depth: d.depth,
-      language: d.language,
-      templates: d.templates,
-      styles: d.styles,
-      flashcards: d.flashcards,
-      urgency: d.urgency,
-    };
-    this.render();
-  }
-
-  private renderStyles(el: HTMLElement): void {
-    el.createEl('h4', { text: 'Explanation styles' });
-    for (const style of STYLES) {
-      new Setting(el).setName(style).addToggle((t) =>
-        t.setValue(this.intake.styles.includes(style)).onChange((on) => this.toggleStyle(style, on)));
-    }
-  }
-
-  private toggleStyle(style: Style, on: boolean): void {
-    const rest = this.intake.styles.filter((s) => s !== style);
-    this.update({ styles: on ? [...rest, style] : rest });
-  }
-
-  private renderDetails(el: HTMLElement): void {
-    this.addText(el, 'Urgency', this.intake.urgency, (v) => this.update({ urgency: v }));
-    new Setting(el).setName('Name').addText((t) =>
-      t.setValue(this.intake.name).onChange((v) => this.changeName(v)));
-    this.addText(el, 'Goal', this.intake.goal, (v) => this.update({ goal: v }));
-    this.addText(el, 'Priority topics', this.intake.priorityTopics, (v) => this.update({ priorityTopics: v }));
-    this.addText(el, 'Deadline', this.intake.deadline, (v) => this.update({ deadline: v }));
-    new Setting(el).setName('Output folder').setDesc('Relative to this vault.').addText((t) => {
-      this.outputInput = t.inputEl;
-      t.setValue(this.intake.outputFolder).onChange((v) => {
-        this.outputEdited = true;
-        this.update({ outputFolder: v });
-      });
-    });
-  }
-
-  private addText(el: HTMLElement, name: string, value: string, onChange: (v: string) => void): void {
-    new Setting(el).setName(name).addText((t) => t.setValue(value).onChange(onChange));
-  }
-
-  private changeName(name: string): void {
-    this.update({ name });
-    if (this.outputEdited) return;
-    const folder = this.outputFor(name);
-    this.update({ outputFolder: folder });
-    if (this.outputInput) this.outputInput.value = folder;
-  }
-
-  private renderSources(el: HTMLElement): void {
-    new Setting(el)
-      .setName('Sources')
-      .setDesc('One vault-relative path per line.')
-      .addButton((b) => b.setButtonText('Add current file').onClick(() => this.addCurrentFile()));
-    const area = el.createEl('textarea', { cls: 'vaultcraft-sources' });
-    area.value = this.intake.sources.join('\n');
-    area.addEventListener('input', () => this.readSources());
-    this.sourcesArea = area;
-  }
-
-  private readSources(): void {
-    const lines = (this.sourcesArea?.value ?? '').split('\n').map((l) => l.trim()).filter(Boolean);
-    this.update({ sources: lines });
-  }
-
-  private addCurrentFile(): void {
-    const path = this.app.workspace.getActiveFile()?.path;
-    if (!path || !this.sourcesArea) {
-      new Notice('No active file');
+  openSettings(): void {
+    const api = (this.app as unknown as { setting?: SettingsApi }).setting;
+    if (!api) {
+      new Notice('Open Settings, then Vaultcraft, to change the engine.');
       return;
     }
-    this.sourcesArea.value = [...this.intake.sources, path].join('\n');
-    this.readSources();
+    api.open();
+    api.openTabById('vaultcraft');
   }
 
-  private renderButtons(el: HTMLElement): void {
-    const row = el.createDiv({ cls: 'vaultcraft-buttons' });
-    new Setting(row)
-      .addButton((b) => b.setButtonText('Cancel').onClick(() => this.close()))
-      .addButton((b) => b.setButtonText('Build').setCta().onClick(() => { void this.build(); }));
-  }
-
-  private showErrors(errors: readonly string[]): void {
-    const list = this.errorsEl;
-    if (!list) return;
-    list.empty();
-    for (const message of errors) list.createEl('li', { text: message });
-  }
-
-  private vaultRootPath(): string {
-    const adapter = this.app.vault.adapter;
-    if (!(adapter instanceof FileSystemAdapter)) {
-      throw new Error('This feature needs a local vault on disk');
+  private async refreshEngine(): Promise<void> {
+    const { engine, cliPaths } = this.host.settings;
+    const before = this.status;
+    try {
+      this.status = this.host.getEngineStatus
+        ? await this.host.getEngineStatus(engine, true)
+        : await detectCli(engine, cliPaths?.[engine] ?? '');
+    } catch (error: unknown) {
+      this.status = { engine, found: false, error: errorMessage(error) };
     }
-    return adapter.getBasePath();
+    const changed = before?.found !== this.status.found || before?.version !== this.status.version;
+    if (this.body && changed) this.render();
+  }
+
+  /** Re-render the active step, keeping keyboard focus on the same control when it has a key. */
+  private render(): void {
+    const key = activeFocusKey(this.contentEl);
+    const { contentEl } = this;
+    contentEl.empty();
+    renderStepper(this, contentEl);
+    this.body = contentEl.createDiv({ cls: 'vaultcraft-step' });
+    const steps = [renderMaterials, renderVault, renderDetails];
+    steps[this.current.step]?.(this, this.body);
+    if (key) contentEl.querySelector<HTMLElement>(`[data-focus-key="${key}"]`)?.focus();
+  }
+
+  startBuild(): void {
+    if (buildGate(this).disabled) return;
+    void this.build();
   }
 
   private async build(): Promise<void> {
+    const s = this.current;
+    const draft = { ...s.intake, sources: sourcePaths(s, s.intake.outputFolder.trim()) };
+    const result = validateIntake(draft);
+    if (!result.ok) {
+      this.commit({ ...goToStep(s, firstErrorStep(result.errors)), errors: result.errors }, true);
+      return;
+    }
+    this.busy = true;
+    this.commit({ ...s, errors: [] }, true);
     try {
-      const result = validateIntake(this.intake);
-      if (!result.ok) {
-        this.showErrors(result.errors);
-        return;
-      }
-      this.showErrors([]);
-      const prompt = buildHandoffPrompt(result.intake, SKILL_DIR_PLACEHOLDER, this.vaultRootPath());
+      const sources = await materialise(this.app, s.materials, result.intake.outputFolder);
+      const intake = { ...result.intake, sources };
+      const prompt = buildHandoffPrompt(intake, SKILL_DIR_PLACEHOLDER, vaultRootPath(this.app));
       await navigator.clipboard.writeText(prompt);
-      new Notice('Engine arrives in the next build. Prompt copied to the clipboard.');
+      new Notice('Engine run arrives in the next build. Prompt copied.');
+      this.close();
     } catch (error: unknown) {
       new Notice(errorMessage(error));
+    } finally {
+      this.busy = false;
+      if (this.body) this.render();
     }
   }
+}
+
+function activeFocusKey(root: HTMLElement): string | null {
+  const active = root.ownerDocument.activeElement;
+  return active !== null && active.instanceOf(HTMLElement) && root.contains(active) ? active.getAttribute('data-focus-key') : null;
 }

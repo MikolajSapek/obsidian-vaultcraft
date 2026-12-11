@@ -1,23 +1,17 @@
 import { Notice, Plugin } from 'obsidian';
 import { ICON_ID, registerIcon } from './icon';
-import {
-  DEFAULT_SETTINGS, VaultcraftSettingTab, isEngine, sanitizeOutputParent,
-  type VaultcraftSettings,
-} from './settings';
+import { detectCli, type EngineStatus } from './cli-detect';
+import type { Engine } from './intake';
+import { VaultcraftSettingTab, parseSettings, type VaultcraftSettings } from './settings';
 import { VaultcraftWizard } from './wizard';
 
-function validateStored(raw: unknown): Partial<VaultcraftSettings> {
-  if (typeof raw !== 'object' || raw === null) return {};
-  const r = raw as Record<string, unknown>;
-  const out: { -readonly [K in keyof VaultcraftSettings]?: VaultcraftSettings[K] } = {};
-  if (isEngine(r.engine)) out.engine = r.engine;
-  if (typeof r.cliPath === 'string') out.cliPath = r.cliPath.trim();
-  if (typeof r.defaultOutputParent === 'string') out.defaultOutputParent = sanitizeOutputParent(r.defaultOutputParent);
-  return out;
-}
+const STATUS_TTL_MS = 60_000;
+
+interface CachedStatus { readonly at: number; readonly path: string; readonly status: EngineStatus }
 
 export default class VaultcraftPlugin extends Plugin {
-  settings: VaultcraftSettings = { ...DEFAULT_SETTINGS };
+  settings: VaultcraftSettings = parseSettings(null);
+  private readonly statusCache = new Map<Engine, CachedStatus>();
 
   async onload(): Promise<void> {
     await this.loadSettings();
@@ -29,19 +23,28 @@ export default class VaultcraftPlugin extends Plugin {
 
   private openWizard(): void {
     try {
-      new VaultcraftWizard(this.app, this.settings).open();
+      new VaultcraftWizard(this.app, this).open();
     } catch (error: unknown) {
       new Notice(error instanceof Error ? error.message : 'Could not open the wizard');
     }
   }
 
   async loadSettings(): Promise<void> {
-    const stored: unknown = await this.loadData();
-    this.settings = { ...DEFAULT_SETTINGS, ...validateStored(stored) };
+    this.settings = parseSettings(await this.loadData());
   }
 
   async updateSettings(patch: Partial<VaultcraftSettings>): Promise<void> {
-    this.settings = { ...this.settings, ...patch };
+    this.settings = parseSettings({ ...this.settings, ...patch });
     await this.saveData(this.settings);
+  }
+
+  /** CLI status for an engine, cached for 60 s (and until its CLI path changes). */
+  async getEngineStatus(engine: Engine, force = false): Promise<EngineStatus> {
+    const path = this.settings.cliPaths[engine];
+    const hit = this.statusCache.get(engine);
+    if (!force && hit && hit.path === path && Date.now() - hit.at < STATUS_TTL_MS) return hit.status;
+    const status = await detectCli(engine, path);
+    this.statusCache.set(engine, { at: Date.now(), path, status });
+    return status;
   }
 }

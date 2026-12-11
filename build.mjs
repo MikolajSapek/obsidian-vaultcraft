@@ -1,5 +1,8 @@
 import { build } from 'esbuild';
 import { builtinModules } from 'node:module';
+import { writeStyles } from './scripts/concat-styles.mjs';
+
+writeStyles('styles', 'styles.css');
 
 await build({
   bundle: true,

@@ -1,0 +1,247 @@
+/* Settings tab. Obsidian variables only. */
+.vaultcraft-settings .vaultcraft-tablist {
+  display: flex;
+  gap: var(--size-4-1);
+  border-bottom: 1px solid var(--background-modifier-border);
+  margin-bottom: var(--size-4-4);
+}
+
+.vaultcraft-settings .vaultcraft-subtabs .vaultcraft-tablist {
+  margin-bottom: var(--size-4-3);
+}
+
+.vaultcraft-settings .vaultcraft-tab {
+  position: relative;
+  min-height: 44px;
+  padding: 0 var(--size-4-4);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-s) var(--radius-s) 0 0;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-size: var(--font-ui-medium);
+  cursor: pointer;
+}
+
+.vaultcraft-settings .vaultcraft-tab:hover {
+  color: var(--text-normal);
+}
+
+.vaultcraft-settings .vaultcraft-tab[aria-selected='true'] {
+  color: var(--text-accent);
+}
+
+/* Underline as a pseudo-element border: survives forced colors. */
+.vaultcraft-settings .vaultcraft-tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  border-block-end: 2px solid var(--interactive-accent);
+}
+
+.vaultcraft-settings .vaultcraft-tab:focus-visible,
+.vaultcraft-settings .vaultcraft-chevron:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: -2px;
+}
+
+.vaultcraft-settings .vaultcraft-card {
+  margin-bottom: var(--size-4-4);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-l);
+  overflow: hidden;
+}
+
+.vaultcraft-settings .vaultcraft-card-head {
+  padding: var(--size-4-3) var(--size-4-4);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.vaultcraft-settings .vaultcraft-card-title {
+  font-weight: var(--font-semibold);
+  font-size: var(--font-ui-medium);
+}
+
+.vaultcraft-settings .vaultcraft-card-desc,
+.vaultcraft-settings .vaultcraft-muted {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.vaultcraft-settings .vaultcraft-card-body {
+  padding: 0 var(--size-4-4);
+}
+
+.vaultcraft-settings .vaultcraft-card-body.is-collapsed {
+  display: none;
+}
+
+.vaultcraft-settings .vaultcraft-steps {
+  margin: var(--size-4-3) 0;
+  padding-left: var(--size-4-5);
+  color: var(--text-normal);
+}
+
+.vaultcraft-settings .vaultcraft-steps li {
+  margin-bottom: var(--size-4-1);
+}
+
+.vaultcraft-settings .vaultcraft-engine-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-4-3);
+  padding: var(--size-4-3) var(--size-4-4);
+}
+
+.vaultcraft-settings .vaultcraft-engine-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+
+.vaultcraft-settings .vaultcraft-engine-name {
+  font-weight: var(--font-semibold);
+}
+
+.vaultcraft-settings .vaultcraft-engine-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+
+.vaultcraft-settings .vaultcraft-mono {
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+.vaultcraft-settings .vaultcraft-dot {
+  display: inline-flex;
+  color: var(--text-faint);
+}
+
+.vaultcraft-settings .vaultcraft-dot.is-ok {
+  color: var(--color-green);
+}
+
+.vaultcraft-settings .vaultcraft-dot svg {
+  width: var(--size-4-3);
+  height: var(--size-4-3);
+  fill: currentColor;
+}
+
+.vaultcraft-settings .vaultcraft-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+}
+
+.vaultcraft-settings .vaultcraft-chevron svg {
+  transition: transform 150ms ease;
+}
+
+.vaultcraft-settings .vaultcraft-chevron.is-collapsed svg {
+  transform: rotate(-90deg);
+}
+
+.vaultcraft-settings .vaultcraft-engine-head + .vaultcraft-card-body {
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.vaultcraft-settings .vaultcraft-path-row {
+  padding: var(--size-4-3) 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.vaultcraft-settings .vaultcraft-readiness {
+  padding: var(--size-4-3) 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.vaultcraft-settings .vaultcraft-readiness-title {
+  margin-bottom: var(--size-4-2);
+  font-weight: var(--font-semibold);
+  font-size: var(--font-ui-small);
+}
+
+.vaultcraft-settings .vaultcraft-checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vaultcraft-settings .vaultcraft-checks li {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  padding: var(--size-4-1) 0;
+  color: var(--text-muted);
+}
+
+.vaultcraft-settings .vaultcraft-check-label {
+  flex: 1;
+  color: var(--text-normal);
+}
+
+.vaultcraft-settings .vaultcraft-check-icon svg {
+  width: var(--icon-s);
+  height: var(--icon-s);
+}
+
+.vaultcraft-settings .vaultcraft-readiness.is-ready .vaultcraft-checks li,
+.vaultcraft-settings .vaultcraft-checks li.is-ok .vaultcraft-check-icon {
+  color: var(--color-green);
+}
+
+.vaultcraft-settings .vaultcraft-readiness.is-ready .vaultcraft-check-label {
+  color: var(--text-normal);
+}
+
+.vaultcraft-settings .setting-item .clickable-icon,
+.vaultcraft-settings .setting-item button {
+  min-height: 44px;
+}
+
+.vaultcraft-settings .vaultcraft-note {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vaultcraft-settings .vaultcraft-chevron svg {
+    transition: none;
+  }
+}
+
+/* Flatten Obsidian's own row "cards" inside our cards: one border level only. */
+.vaultcraft-settings .vaultcraft-card-body {
+  padding-block: var(--size-4-1);
+}
+
+.vaultcraft-settings .vaultcraft-card-body .setting-item,
+.vaultcraft-settings .vaultcraft-card-body .setting-group,
+.vaultcraft-settings .vaultcraft-card-body .setting-items {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  margin: 0;
+}
+
+.vaultcraft-settings .vaultcraft-card-body .setting-item {
+  padding-inline: 0;
+  padding-block: var(--size-4-3);
+}
+
+.vaultcraft-settings .vaultcraft-card-body .setting-item + .setting-item {
+  border-top: 1px solid var(--background-modifier-border);
+}
