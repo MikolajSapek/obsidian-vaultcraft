@@ -2,7 +2,7 @@
 
 Turn your slides, lecture notes, papers and project documents into a linked, visual study vault inside Obsidian, built by Claude Code or Codex on your computer, or by your own API key.
 
-**Version 0.1.0** · Desktop only · Apache-2.0
+**Version 0.1.1** · Desktop only · Apache-2.0
 
 <!-- Screenshots go in docs/images/ and are linked here as ./docs/images/<name>.png -->
 

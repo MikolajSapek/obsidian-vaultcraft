@@ -161,13 +161,13 @@
 }
 
 /* Text rows: label above, input across the full row. */
-.vaultcraft-card-body .setting-item:has(input[type="text"]) {
+.vaultcraft-card-body .setting-item.vaultcraft-text-row {
   flex-direction: column;
   align-items: stretch;
   gap: var(--size-4-2);
 }
 
-.vaultcraft-card-body .setting-item:has(input[type="text"]) .setting-item-control {
+.vaultcraft-card-body .setting-item.vaultcraft-text-row .setting-item-control {
   justify-content: stretch;
   width: 100%;
 }

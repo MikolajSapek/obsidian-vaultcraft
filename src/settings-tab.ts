@@ -10,6 +10,7 @@ import { testConnection } from './engine/api/test-connection';
 import type { EngineId } from './engine/types';
 import type { Engine } from './intake';
 import type VaultcraftPlugin from './main';
+import { markTextRows } from './wizard/ui';
 import { CLAUDE_MODELS, ENGINE_IDS, ENGINE_LABELS, parseBudgetInput, sanitizeOutputParent } from './settings-model';
 
 type MainTab = 'general' | 'engines';
@@ -128,6 +129,7 @@ export class VaultcraftSettingTab extends PluginSettingTab {
     panel.empty();
     if (this.mainTab === 'general') this.renderGeneral(panel);
     else this.renderEngines(panel);
+    markTextRows(panel);
   }
 
   private renderGeneral(panel: HTMLElement): void {
@@ -212,6 +214,7 @@ export class VaultcraftSettingTab extends PluginSettingTab {
   private renderEngine(body: HTMLElement, engine: EngineId): void {
     if (engine === 'api') this.renderApi(body);
     else this.renderCli(body, engine);
+    markTextRows(body);
   }
 
   private renderCli(body: HTMLElement, engine: Engine): void {
@@ -290,7 +293,10 @@ export class VaultcraftSettingTab extends PluginSettingTab {
     const save = (patch: Partial<ApiSettings>): Promise<void> => this.plugin.updateSettings({ api: { ...cur(), ...patch } });
     const refill = async (patch: Partial<ApiSettings>): Promise<void> => {
       await save(patch);
-      if (renderId === this.renderId) this.renderApi(body);
+      if (renderId === this.renderId) {
+        this.renderApi(body);
+        markTextRows(body);
+      }
     };
 
     new Setting(details).setName('Provider').setDesc('Anthropic, or any server that speaks the OpenAI chat API.')

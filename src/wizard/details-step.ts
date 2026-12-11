@@ -2,7 +2,7 @@ import { Setting } from 'obsidian';
 import { buildGate, type StepCtx } from './ctx';
 import { countNotes } from './build';
 import { existingFolderNotice, goToStep, patchIntake, withName, outputFor, type WizardState } from './state';
-import { actionButton, card } from './ui';
+import { actionButton, card, markTextRows } from './ui';
 
 const NO_RUSH = 'no rush';
 
@@ -77,6 +77,7 @@ export function renderDetails(ctx: StepCtx, parent: HTMLElement): void {
     refresh();
   };
   renderForm(ctx, parent, quiet);
+  markTextRows(parent);
   const warnEl = parent.createDiv({ cls: 'vaultcraft-warning', attr: { role: 'status' } });
   const sumEl = card(parent, 'Summary').createDiv({ cls: 'vaultcraft-summary', text: summary(ctx) });
   refresh = () => {

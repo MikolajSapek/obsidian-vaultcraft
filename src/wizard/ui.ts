@@ -26,3 +26,10 @@ export function errorList(parent: HTMLElement, errors: readonly string[]): void 
   for (const message of errors) list.createEl('li', { text: message });
   if (errors.length === 0) list.addClass('is-empty');
 }
+
+/** Tag setting rows that hold a text input, so CSS can stack them without :has(). */
+export function markTextRows(root: HTMLElement): void {
+  root.querySelectorAll('.setting-item').forEach((row) => {
+    if (row.querySelector('input[type="text"]')) row.addClass('vaultcraft-text-row');
+  });
+}
