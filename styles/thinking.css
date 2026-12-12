@@ -1,17 +1,17 @@
 /* vaultcraft thinking ball. Obsidian CSS variables only; mounts in any container. */
 .vaultcraft-thinking {
   display: flex;
-  flex: 1 1 auto;
+  flex: none;
   flex-direction: column;
   gap: var(--size-4-2);
 }
 
 .vaultcraft-thinking-canvas {
   display: block;
-  flex: 1 1 0;
+  /* Fixed height: the ball must not move or resize when the notes list below it grows. */
+  flex: none;
   width: 100%;
-  height: 0;
-  min-height: 120px;
+  height: 220px;
 }
 
 .vaultcraft-probe-accent { color: var(--interactive-accent); }

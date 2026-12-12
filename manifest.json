@@ -1,9 +1,9 @@
 {
   "id": "vaultcraft",
   "name": "vaultcraft",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "minAppVersion": "1.11.4",
-  "description": "Build a linked study vault from your slides, notes and papers, using Claude Code, Codex or your own API key.",
+  "description": "Turn your slides, notes and papers into a linked study vault. Runs on Claude Code, Codex or your own API key.",
   "author": "Mikolaj Pawel Sapek",
   "authorUrl": "https://github.com/MikolajSapek",
   "isDesktopOnly": true
