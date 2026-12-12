@@ -9,7 +9,7 @@ import type { EngineId, EngineJob } from './engine/types';
 import { buildHandoffPrompt, validateIntake, type Engine } from './intake';
 import { ENGINE_LABELS } from './settings-model';
 import { buildGate, type EngineView, type StepCtx } from './wizard/ctx';
-import { materialise, removeCopies, vaultRootPath } from './wizard/build';
+import { countNotes, materialise, removeCopies, vaultRootPath } from './wizard/build';
 import { statusForEngine } from './wizard/engine-text';
 import { renderDetails } from './wizard/details-step';
 import { renderMaterials } from './wizard/materials-step';
@@ -219,6 +219,8 @@ export class VaultcraftWizard extends Modal implements StepCtx {
     this.busy = true;
     this.commit({ ...s, errors: [] }, true);
     let copied: readonly string[] = [];
+    // Count before copying sources in: a folder that already holds notes is grown, not rebuilt.
+    const mode = (countNotes(this.app, result.intake.outputFolder) ?? 0) > 0 ? 'INCREMENTAL' : 'BOOTSTRAP';
     try {
       const sources = await materialise(this.app, s.materials, result.intake.outputFolder);
       copied = sources.filter((_, i) => s.materials[i]?.origin === 'os');
@@ -228,7 +230,7 @@ export class VaultcraftWizard extends Modal implements StepCtx {
       const skillDir = join(vaultRoot, pluginDir, 'skill');
       const restoreSkill = (): Promise<unknown> => ensureSkill(SKILL_FILES, skillDir, nodeSkillFs, join(vaultRoot, pluginDir));
       await restoreSkill();
-      const prompt = buildHandoffPrompt(intake, skillDir, vaultRoot, this.app.vault.configDir);
+      const prompt = buildHandoffPrompt(intake, skillDir, vaultRoot, this.app.vault.configDir, mode);
       const job: EngineJob = { prompt, vaultRoot, outputFolder: intake.outputFolder, sources, skillDir, configDir: this.app.vault.configDir };
       if (!this.host.startRun) throw new Error('This build cannot run here.');
       if (!this.host.startRun(job, statusForEngine(this.status, this.host.settings.engine), restoreSkill)) throw new Error('A build is already running. Wait for it to finish or stop it first.');

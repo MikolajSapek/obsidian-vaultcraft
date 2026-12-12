@@ -80,6 +80,23 @@ describe('executeTool', () => {
     expect(events.filter((x) => x.kind === 'file')).toEqual([{ kind: 'file', path: `${OUT}/A.md` }]);
     expect(vault.text.get(`${OUT}/A.md`)).toBe('# A2');
   });
+  it('write_file only appends to a note from an earlier run', async () => {
+    const { env: e, vault, events } = env({ [`${OUT}/Old.md`]: '# Old\n\nFirst text.' });
+    const bad = await executeTool(call('write_file', { path: `${OUT}/Old.md`, content: '# Rewritten' }), e);
+    expect(bad.result.isError).toBe(true);
+    expect(bad.result.content).toMatch(/append/i);
+    expect(vault.text.get(`${OUT}/Old.md`)).toBe('# Old\n\nFirst text.');
+    const ok = await executeTool(call('write_file', { path: `${OUT}/Old.md`, append: true, content: '## Update from [[L2]]\nMore. <script>x</script>' }), e);
+    expect(ok.result.isError).toBe(false);
+    expect(ok.result.content).toMatch(/^Appended/);
+    const text = vault.text.get(`${OUT}/Old.md`) ?? '';
+    expect(text.startsWith('# Old\n\nFirst text.\n\n## Update from [[L2]]')).toBe(true);
+    expect(text).not.toContain('<script>');
+    expect(events).toEqual([]);
+    const again = await executeTool(call('write_file', { path: `${OUT}/Old.md`, append: true, content: '## Update from [[L2]]\nSame again.' }), e);
+    expect(again.result.isError).toBe(true);
+    expect(vault.text.get(`${OUT}/Old.md`)).toBe(text);
+  });
   it('write_file refuses an escape and writes nothing', async () => {
     const { env: e, vault, events } = env();
     for (const p of [`${OUT}/../x.md`, '.obsidian/x.json', '/abs.md', 'Other/x.md']) {

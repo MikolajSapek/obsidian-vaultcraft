@@ -29,10 +29,14 @@ export const TOOLS: readonly ToolSpec[] = [
   },
   {
     name: 'write_file',
-    description: `Create one note, or replace one you wrote earlier in this run. The path must be vault-relative and inside the output folder; .md, .canvas, .base and .json only. Parent folders are created.`,
+    description: `Create one note, or replace one you wrote earlier in this run. Notes from earlier runs can only be appended to: set append to true and send only the new section. The path must be vault-relative and inside the output folder; .md, .canvas, .base and .json only. Parent folders are created.`,
     schema: {
       type: 'object',
-      properties: { path: { type: 'string' }, content: { type: 'string', description: 'Full file content.' } },
+      properties: {
+        path: { type: 'string' },
+        content: { type: 'string', description: 'Full file content, or with append only the new section.' },
+        append: { type: 'boolean', description: 'Add content to the end of an existing note from an earlier run.' },
+      },
       required: ['path', 'content'],
     },
   },
@@ -295,16 +299,31 @@ async function writeFile(call: ToolCall, env: ToolEnv): Promise<string> {
   const rel = check.path.slice(root.length + 1);
   if (rel.toLowerCase().startsWith('_sources/')) throw new Error('_sources is read-only: it holds the copied source files.');
   const fresh = !env.written.has(check.path);
-  if (fresh && rel !== PROGRESS_FILE && (await env.vault.readText(check.path)) !== null) {
-    throw new Error('this note already exists and was not written in this run, so it is not overwritten. Choose another file name.');
-  }
   const ext = /\.([A-Za-z0-9]+)$/.exec(check.path)?.[1] ?? '';
+  const existing = fresh && rel !== PROGRESS_FILE ? await env.vault.readText(check.path) : null;
+  if (existing !== null) return appendToExisting(check.path, existing, content, call.input.append === true, ext, env);
   const clean = sanitizeNote(content, ext);
   await env.vault.write(check.path, clean.text);
   env.written.add(check.path);
   if (fresh) env.emit({ kind: 'file', path: check.path });
   const note = clean.changes > 0 ? ` Neutralised ${clean.changes} active element(s) (dataviewjs, Templater, remote images or HTML); write plain Markdown.` : '';
   return `${fresh ? 'Wrote' : 'Replaced'} ${check.path} (${clean.text.length} characters).${note}`;
+}
+
+/** A note from an earlier run may only grow: append adds a new section at the end, once per heading. */
+async function appendToExisting(path: string, existing: string, content: string, append: boolean, ext: string, env: ToolEnv): Promise<string> {
+  if (!append) {
+    throw new Error('this note is from an earlier run, so it is never replaced. To add to it, call write_file again with append: true and only the new section (for example "## Update from [[<source note>]]").');
+  }
+  const heading = /^#{1,6} .+$/m.exec(content)?.[0];
+  if (heading !== undefined && existing.split('\n').includes(heading)) {
+    throw new Error(`the note already has the section "${heading}"; it was appended before, so nothing was added.`);
+  }
+  const tail = sanitizeNote(content.trim(), ext);
+  if (tail.text === '') throw new Error('content is empty.');
+  await env.vault.write(path, `${existing.replace(/\s+$/, '')}\n\n${tail.text}\n`);
+  const note = tail.changes > 0 ? ` Neutralised ${tail.changes} active element(s); write plain Markdown.` : '';
+  return `Appended ${tail.text.length} characters to ${path}.${note}`;
 }
 
 export async function executeTool(call: ToolCall, env: ToolEnv): Promise<ToolOutcome> {

@@ -127,5 +127,5 @@ export function vaultStepError(state: WizardState): string | null {
 /** Warning for an output folder that already holds notes; null when there is nothing to warn about. */
 export function existingFolderNotice(noteCount: number | null): string | null {
   if (noteCount === null || noteCount === 0) return null;
-  return `Folder exists, ${noteCount} ${noteCount === 1 ? 'note' : 'notes'}. Files may be replaced.`;
+  return `Folder exists, ${noteCount} ${noteCount === 1 ? 'note' : 'notes'}. New material is added and existing notes get update sections; nothing is deleted.`;
 }

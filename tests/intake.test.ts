@@ -215,6 +215,7 @@ describe('buildHandoffPrompt', () => {
     expect(p).toContain('- styles: ELI5, Worked example, Historical, Real-world');
     expect(p).toContain('- templates: Yes both');
     expect(p).toContain('- mode: BOOTSTRAP');
+    expect(buildHandoffPrompt(intake, '/s', '/v', '.cfg', 'INCREMENTAL')).toContain('- mode: INCREMENTAL');
     expect(p).toContain('- priority_topics: "BERT"');
     expect(p).toContain('- name: "NLP"');
     expect(p).toContain('- goal: "exam"');

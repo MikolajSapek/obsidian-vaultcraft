@@ -188,7 +188,7 @@ const joinPath = (root: string, rel: string): string => `${root.replace(/[/\\]+$
  * Build the prompt sent to the CLI: the SKILL.md VAULTCRAFT_HANDOFF block with
  * LOCKED PARAMETERS. skillDir and vaultRoot are absolute paths; configDir is the vault configuration folder name.
  */
-export function buildHandoffPrompt(intake: Intake, skillDir: string, vaultRoot: string, configDir: string): string {
+export function buildHandoffPrompt(intake: Intake, skillDir: string, vaultRoot: string, configDir: string, mode: 'BOOTSTRAP' | 'INCREMENTAL' = 'BOOTSTRAP'): string {
   const params: ReadonlyArray<readonly [string, string]> = [
     ['SKILL_DIR', skillDir],
     ['vault_type', intake.vaultType],
@@ -205,7 +205,7 @@ export function buildHandoffPrompt(intake: Intake, skillDir: string, vaultRoot: 
     ['deadline', JSON.stringify(intake.deadline || NO_RUSH)],
     ['vault_path', joinPath(vaultRoot, intake.outputFolder)],
     ['sources', JSON.stringify(intake.sources.map((s) => joinPath(vaultRoot, s)))],
-    ['mode', 'BOOTSTRAP'],
+    ['mode', mode],
   ];
   return [
     'VAULTCRAFT_HANDOFF: intake complete, banner already shown, do NOT reprint the banner,',

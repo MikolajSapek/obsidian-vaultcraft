@@ -27,8 +27,8 @@ describe('existingFolderNotice', () => {
   it('warns only when the folder holds notes', () => {
     expect(existingFolderNotice(null)).toBeNull();
     expect(existingFolderNotice(0)).toBeNull();
-    expect(existingFolderNotice(1)).toBe('Folder exists, 1 note. Files may be replaced.');
-    expect(existingFolderNotice(12)).toBe('Folder exists, 12 notes. Files may be replaced.');
+    expect(existingFolderNotice(1)).toBe('Folder exists, 1 note. New material is added and existing notes get update sections; nothing is deleted.');
+    expect(existingFolderNotice(12)).toBe('Folder exists, 12 notes. New material is added and existing notes get update sections; nothing is deleted.');
   });
 });
 
