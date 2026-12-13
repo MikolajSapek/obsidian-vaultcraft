@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Copy the vaultcraft skill from a pinned tag into ./skill (committed, reproducible).
-# Usage: scripts/sync-skill.sh [tag]   (default v0.6.17; repo via VAULTCRAFT_REPO, default ~/vaultcraft; dest via SKILL_DEST, default ./skill)
+# Usage: scripts/sync-skill.sh [tag]   (default v0.6.18; repo via VAULTCRAFT_REPO, default ~/vaultcraft; dest via SKILL_DEST, default ./skill)
 set -euo pipefail
 
-TAG="${1:-v0.6.17}"
+TAG="${1:-v0.6.18}"
 REPO="${VAULTCRAFT_REPO:-$HOME/vaultcraft}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="${SKILL_DEST:-$ROOT/skill}"

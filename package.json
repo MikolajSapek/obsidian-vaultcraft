@@ -1,6 +1,6 @@
 {
   "name": "obsidian-vaultcraft",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": true,
   "description": "Obsidian plugin: build a linked study vault from your slides, notes and papers with vaultcraft.",
   "license": "Apache-2.0",
