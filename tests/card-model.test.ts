@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  cardMeta, findIndexNote, isArmed, noteFolder, noteTitle, recentNotes, resultLine, statusTag, vaultName,
+  cardMeta, estimateLine, findIndexNote, isArmed, noteFolder, noteTitle, recentNotes, resultLine, statusTag, vaultName,
 } from '../src/wizard/card-model';
 import { noteColor, popIndex, makeSquares } from '../src/wizard/thinking-model';
 
@@ -32,6 +32,20 @@ describe('cardMeta', () => {
     expect(cardMeta(134_000, 9)).toBe('2:14 · 9 notes');
     expect(cardMeta(5_000, 1)).toBe('0:05 · 1 note');
     expect(cardMeta(39_000, 0)).toBe('0:39');
+  });
+  it('adds the estimate while running', () => {
+    expect(cardMeta(134_000, 9, 2)).toBe('2:14 · 9 notes · est. 6-11 min');
+    expect(cardMeta(39_000, 0, 1)).toBe('0:39 · est. 4-7 min');
+  });
+});
+
+describe('estimateLine', () => {
+  it('scales with the number of sources', () => {
+    expect(estimateLine(1)).toBe('est. 4-7 min');
+    expect(estimateLine(12)).toBe('est. 26-51 min');
+  });
+  it('is empty without sources', () => {
+    expect(estimateLine(0)).toBe('');
   });
 });
 

@@ -33,10 +33,25 @@ export function noteFolder(path: string): string {
   return parts.length < 2 ? '' : (parts[parts.length - 2] ?? '');
 }
 
-/** Meta line under the animation while running: "2:14 · 9 notes". */
-export function cardMeta(elapsedMs: number, notes: number): string {
-  const time = formatElapsed(elapsedMs);
-  return notes > 0 ? `${time} · ${noteCount(notes)}` : time;
+// Rough run time per build, from timed runs: a few minutes of setup plus 2-4 min per source.
+const EST_BASE_MIN = [2, 3] as const;
+const EST_PER_SOURCE_MIN = [2, 4] as const;
+
+/** Estimated run time for a build of `sources` files, e.g. "est. 4-7 min"; empty without sources. */
+export function estimateLine(sources: number): string {
+  if (sources <= 0) return '';
+  const low = EST_BASE_MIN[0] + EST_PER_SOURCE_MIN[0] * sources;
+  const high = EST_BASE_MIN[1] + EST_PER_SOURCE_MIN[1] * sources;
+  return `est. ${low}-${high} min`;
+}
+
+/** Meta line under the animation while running: "2:14 · 9 notes · est. 6-11 min". */
+export function cardMeta(elapsedMs: number, notes: number, sources = 0): string {
+  const parts = [formatElapsed(elapsedMs)];
+  if (notes > 0) parts.push(noteCount(notes));
+  const est = estimateLine(sources);
+  if (est !== '') parts.push(est);
+  return parts.join(' · ');
 }
 
 /** The one result sentence for an ended run; empty while running or after a failure (the error box speaks). */

@@ -29,6 +29,8 @@ export interface ProgressInfo {
   readonly engineDetail: string;
   /** Vault-relative output folder. */
   readonly outputFolder: string;
+  /** Number of source files, for the run-time estimate. */
+  readonly sourceCount?: number;
 }
 
 const STICK_PX = 24;
@@ -66,8 +68,10 @@ export class ProgressView {
   private last: RunState | null = null;
   private tick: number | null = null;
   private destroyed = false;
+  private readonly sourceCount: number;
 
   constructor(parent: HTMLElement, private readonly host: ProgressHost, info: ProgressInfo) {
+    this.sourceCount = info.sourceCount ?? 0;
     this.root = parent.createDiv({ cls: 'vaultcraft-progress is-running' });
     const top = this.root.createDiv({ cls: 'vaultcraft-progress-top' });
     const tag = top.createDiv({ cls: 'vaultcraft-progress-tag' });
@@ -178,7 +182,7 @@ export class ProgressView {
     const running = s.status === 'running';
     // The stopped result line already says the time.
     this.meta.parentElement?.toggleClass('is-hidden', s.status === 'cancelled');
-    this.meta.setText(running ? cardMeta(this.elapsed(s), s.notes) : formatElapsed(this.elapsed(s)));
+    this.meta.setText(running ? cardMeta(this.elapsed(s), s.notes, this.sourceCount) : formatElapsed(this.elapsed(s)));
     const start = s.status === 'done' ? findIndexNote(s.files) : null;
     this.metaRight.setText(start ? `start here: ${noteTitle(start)}` : '');
   }

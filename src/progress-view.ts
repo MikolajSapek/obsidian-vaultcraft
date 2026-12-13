@@ -56,6 +56,7 @@ export class VaultcraftProgressView extends ItemView {
     this.dom = new AbortController();
     const ui = new ProgressView(this.contentEl, this.host(session), {
       engineLabel: this.owner.engineLabel, engineDetail: this.owner.engineDetail, outputFolder: session.job.outputFolder,
+      sourceCount: session.job.sources.length,
     });
     this.ui = ui;
     ui.update(session.state);
