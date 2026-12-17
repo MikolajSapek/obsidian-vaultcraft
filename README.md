@@ -69,8 +69,8 @@ The Obsidian directory review flags these capabilities. Each one is here, with t
 
   The plugin does not read or write anything else outside the vault. A CLI you run may, under that CLI's own permissions (see Safety model).
 - **Child processes.** Only the `claude` or `codex` CLI you chose, plus `taskkill` on Windows to stop it.
-- **List of vault files.** The wizard lists vault files so you can pick materials, and after a run the plugin lists notes in the output folder to clean up empty runs. File contents are read only for files you add.
-- **Clipboard.** Write-only: the Copy error and Copy prompt buttons in the sidebar put text on the clipboard when you click them. The plugin never reads the clipboard.
+- **Vault files.** The plugin never lists the whole vault. You add vault files by dragging them in from the file explorer; after a run it lists notes in the output folder only, to clean up empty runs. File contents are read only for files you add.
+- **No clipboard.** The prompt (under Details) and any error are plain selectable text: select it and copy with the keyboard.
 
 ## Install
 

@@ -1,4 +1,4 @@
-import { FuzzySuggestModal, setIcon, type App, type TFile } from 'obsidian';
+import { setIcon, type TFile } from 'obsidian';
 import type { StepCtx } from './ctx';
 import { ACCEPT_ATTR, extractDrop, keepSupported, wireDropZone } from './drop-zone';
 import {
@@ -7,16 +7,6 @@ import {
 import { missingText } from './engine-text';
 import { card, actionButton } from './ui';
 import { classify, formatSize } from '../sources';
-
-class VaultFilePicker extends FuzzySuggestModal<TFile> {
-  constructor(app: App, private readonly pool: readonly TFile[], private readonly onPick: (f: TFile) => void) {
-    super(app);
-    this.setPlaceholder('Search slides, notes or papers in this vault');
-  }
-  getItems(): TFile[] { return [...this.pool]; }
-  getItemText(f: TFile): string { return f.path; }
-  onChooseItem(f: TFile): void { this.onPick(f); }
-}
 
 function vaultMaterial(f: TFile): VaultMaterial | null {
   const kind = classify(f.name);
@@ -57,17 +47,13 @@ export function renderEngineStrip(ctx: StepCtx, parent: HTMLElement): void {
 function renderZone(ctx: StepCtx, parent: HTMLElement): void {
   const zone = parent.createDiv({ cls: 'vaultcraft-dropzone' });
   zone.createDiv({ cls: 'vaultcraft-dropzone-title', text: 'Drop slides, notes or papers here' });
-  zone.createDiv({ cls: 'vaultcraft-dropzone-sub', text: 'PDF, PPTX, DOCX, Markdown or text' });
+  zone.createDiv({ cls: 'vaultcraft-dropzone-sub', text: 'PDF, PPTX, DOCX, Markdown or text. Drag vault files in from the file explorer.' });
   const row = zone.createDiv({ cls: 'vaultcraft-dropzone-actions' });
   const input = zone.createEl('input', {
     cls: 'vaultcraft-file-input',
     attr: { type: 'file', multiple: '', accept: ACCEPT_ATTR, tabindex: '-1', 'aria-hidden': 'true' },
   });
   actionButton(ctx, row, 'Browse files', () => input.click());
-  actionButton(ctx, row, 'Pick from vault', () => {
-    const pool = ctx.app.vault.getFiles().filter((f) => classify(f.name) !== null);
-    new VaultFilePicker(ctx.app, pool, (f) => addFiles(ctx, [], [f])).open();
-  });
   ctx.listen(input, 'change', () => {
     addFiles(ctx, Array.from(input.files ?? []), []);
     input.value = '';

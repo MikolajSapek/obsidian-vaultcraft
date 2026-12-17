@@ -16,8 +16,6 @@ export interface ProgressHost {
   /** `runId` is the run whose end screen was clicked; the session drops a retry aimed at an older run. */
   onRetry(runId: number): void;
   onOpenVault(): void;
-  onCopyPrompt(): void;
-  onCopyError(text: string): void;
   /** Note text for the excerpt; null when it cannot be read. */
   readNote(path: string): Promise<string | null>;
 }
@@ -31,6 +29,8 @@ export interface ProgressInfo {
   readonly outputFolder: string;
   /** Number of source files, for the run-time estimate. */
   readonly sourceCount?: number;
+  /** Prompt sent to the engine, shown read-only under Details. */
+  readonly prompt?: string;
 }
 
 const STICK_PX = 24;
@@ -56,7 +56,7 @@ export class ProgressView {
   private readonly log: HTMLElement;
   private readonly errorEl: HTMLElement;
   private readonly foot: HTMLElement;
-  private readonly copyBtn: HTMLButtonElement;
+  private readonly promptBox: HTMLTextAreaElement;
   private readonly excerpts = new Map<string, string>();
   private readonly requested = new Set<string>();
   private blurb: HTMLElement | null = null;
@@ -99,7 +99,13 @@ export class ProgressView {
       cls: 'vaultcraft-progress-log',
       attr: { role: 'log', tabindex: '0', 'aria-label': `${info.engineLabel} output` },
     });
-    this.copyBtn = this.button(details, 'Copy prompt', 'vaultcraft-progress-copy', () => this.host.onCopyPrompt());
+    this.promptBox = details.createEl('textarea', {
+      cls: 'vaultcraft-progress-prompt',
+      attr: { readonly: '', rows: '4', spellcheck: 'false', 'aria-label': 'Prompt (select and copy)' },
+    });
+    this.promptBox.value = info.prompt ?? '';
+    this.promptBox.hidden = !info.prompt;
+    this.host.listen(this.promptBox, 'focus', () => this.promptBox.select());
     this.foot = this.root.createDiv({ cls: 'vaultcraft-footer' });
   }
 
@@ -269,7 +275,7 @@ export class ProgressView {
   private renderFooter(s: RunState): void {
     const hadFocus = this.root.contains(this.root.doc.activeElement);
     this.foot.empty();
-    this.copyBtn.hidden = s.status === 'done';
+    this.promptBox.hidden = s.status === 'done' || this.promptBox.value === '';
     if (hadFocus) this.title.focus();
     if (s.status === 'running') {
       this.button(this.foot, 'Stop', 'vaultcraft-btn vaultcraft-stop', () => this.host.onStop());
@@ -279,7 +285,6 @@ export class ProgressView {
       this.button(this.foot, 'Retry', 'vaultcraft-btn vaultcraft-retry', () => this.host.onRetry(s.runId));
     } else {
       this.button(this.foot, 'Retry', 'vaultcraft-btn mod-cta vaultcraft-retry', () => this.host.onRetry(s.runId));
-      this.button(this.foot, 'Copy error', 'vaultcraft-quiet', () => this.host.onCopyError(s.error ?? ''));
     }
   }
 }

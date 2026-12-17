@@ -56,7 +56,7 @@ export class VaultcraftProgressView extends ItemView {
     this.dom = new AbortController();
     const ui = new ProgressView(this.contentEl, this.host(session), {
       engineLabel: this.owner.engineLabel, engineDetail: this.owner.engineDetail, outputFolder: session.job.outputFolder,
-      sourceCount: session.job.sources.length,
+      sourceCount: session.job.sources.length, prompt: session.job.prompt,
     });
     this.ui = ui;
     ui.update(session.state);
@@ -80,18 +80,6 @@ export class VaultcraftProgressView extends ItemView {
       },
       onOpenVault: () => { void this.openVault(session.job.outputFolder); },
       readNote: (path) => this.owner.readNote(path),
-      onCopyError: (text) => {
-        navigator.clipboard.writeText(text).then(
-          () => new Notice('Error copied.'),
-          () => new Notice('Could not copy the error.'),
-        );
-      },
-      onCopyPrompt: () => {
-        navigator.clipboard.writeText(session.job.prompt).then(
-          () => new Notice('Prompt copied.'),
-          () => new Notice('Could not copy the prompt.'),
-        );
-      },
     };
   }
 

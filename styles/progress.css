@@ -300,27 +300,18 @@
   outline-offset: 2px;
 }
 
-/* Quiet text button: no box, no underline until hover. */
-.vaultcraft-progress-copy {
-  min-height: 44px;
-  margin-top: var(--size-4-1);
-  padding: 0 var(--size-4-2);
-  border: 0;
-  background: transparent;
-  box-shadow: none;
+/* Read-only prompt: select it and copy with the keyboard. */
+.vaultcraft-progress-prompt {
+  width: 100%;
+  margin-top: var(--size-4-2);
+  padding: var(--size-4-2);
+  resize: vertical;
   color: var(--text-muted);
-  cursor: pointer;
-  font-size: var(--font-ui-small);
-  text-decoration: none;
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-smaller);
 }
 
-.vaultcraft-progress-copy:hover,
-.vaultcraft-progress-copy:focus-visible {
-  color: var(--text-normal);
-  text-decoration: underline;
-}
-
-.vaultcraft-progress-copy[hidden] {
+.vaultcraft-progress-prompt[hidden] {
   display: none;
 }
 
@@ -354,6 +345,7 @@
 
 .vaultcraft-progress-error {
   position: relative;
+  user-select: text;
   padding: var(--size-4-3) var(--size-4-3) var(--size-4-3) var(--size-4-4);
   background: color-mix(in srgb, var(--text-error) 9%, transparent);
   color: var(--text-normal);
