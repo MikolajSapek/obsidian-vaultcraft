@@ -47,46 +47,22 @@ Keep your own budget for decisions: inventory deduplication, the depth-check, so
 
 Before writing any note, initialize an in-memory set of valid wikilink targets:
 
-Create the scratch directory first if it does not exist: `mkdir -p <vault>/.vaultcraft/tmp/`.
+Create the scratch directory first if it does not exist: `mkdir -p "<vault>/.vaultcraft/tmp/"`.
 
 ```bash
 # Existing notes
-find <vault> -name '*.md' ! -path '*/.obsidian/*' -exec basename {} .md \; > <vault>/.vaultcraft/tmp/registry.txt
+find "<vault>" -name '*.md' ! -path '*/.obsidian/*' -exec basename {} .md \; > "<vault>/.vaultcraft/tmp/registry.txt"
 ```
 
 Add every note you plan to create to this registry BEFORE writing the notes that reference it. When composing a wikilink, verify the target is in the registry. If not: (a) add a stub and register the name first, (b) use italic fallback `*concept* (see [[Closest Existing]])`, or (c) add as alias to an existing note via frontmatter.
 
-After Phase 4 completes, do a pre-audit sweep:
+After Phase 4 completes, do a pre-audit sweep with the goal check, which resolves links the way Obsidian does (by path, name or alias, Unicode-normalised, skipping `.obsidian`, `.vaultcraft`, `.trash`, `.git` and template folders, ignoring code):
 
 ```bash
-python3 -c "
-import os, re
-vault = '<path>'
-existing = {f[:-3] for r,_,fs in os.walk(vault) for f in fs if f.endswith('.md') and '.obsidian' not in r}
-aliases = set()
-for r,_,fs in os.walk(vault):
-    if '.obsidian' in r: continue
-    for f in fs:
-        if not f.endswith('.md'): continue
-        with open(os.path.join(r,f)) as fh:
-            for line in fh:
-                m = re.match(r'^aliases:\s*\[(.*?)\]', line)
-                if m:
-                    aliases.update(a.strip() for a in m.group(1).split(','))
-valid = existing | aliases
-def strip_code(t): return re.sub(r'\`\`\`.*?\`\`\`', '', t, flags=re.DOTALL)
-broken = []
-for r,_,fs in os.walk(vault):
-    if '.obsidian' in r: continue
-    for f in fs:
-        if not f.endswith('.md'): continue
-        with open(os.path.join(r,f)) as fh: c = strip_code(fh.read())
-        for m in re.findall(r'\[\[([^\]|#\^]+)', c):
-            if m.strip() not in valid: broken.append((f, m.strip()))
-print(f'Broken: {len(broken)}')
-for b in broken[:20]: print(b)
-"
+python3 "<skill-dir>/scripts/check_vault.py" "<vault>"
 ```
+
+Its `broken_links` list is the pre-audit. Without the script, apply the same rules by hand from `references/goal-checks.md`.
 
 Fix every hit before moving to Phase 5. This catches filename drift (plural/singular, L0X prefix) at write time, not post-delivery.
 
@@ -96,7 +72,7 @@ For every concept in the inventory, produce one atomic note. Template:
 ---
 tags: [concept]
 aliases: [<synonyms>]
-source: [[L0X - Lecture Title]]   # OR [[Lab0X - Lab Title]] OR "paper: Author et al. (Year)" OR "textbook: <ref>"
+source: "[[L0X - Lecture Title]]"   # OR [[Lab0X - Lab Title]] OR "paper: Author et al. (Year)" OR "textbook: <ref>"
 status: new
 difficulty: 2
 created: <YYYY-MM-DD>
@@ -151,8 +127,8 @@ flowchart LR
 
 ## Relations
 
-- Specialization of: [[<more-general-concept>]]
-- Generalization: [[<broader-concept>]]
+- Broader concept: [[<more-general-concept>]]
+- Narrower variants: [[<more-specific-concept>]]
 - Contrast: [[<similar-but-different>]]
 - Applied in: [[<lab-or-lecture>]]
 
@@ -175,7 +151,7 @@ When to AVOID <Name>?::<condition>
 **Rules:**
 
 - Fill every applicable section - if a section genuinely does not apply, delete it (don't leave "TODO" or "N/A").
-- Mermaid diagrams for: workflows, state machines, hierarchies, data flows, decision trees. Keep ≤ 12 nodes. Numbers become a Mermaid chart (`xychart`, `pie`, `quadrantChart`), never a hand-made image. Follow the Pele diagram standard in the principles.
+- Mermaid diagrams for: workflows, state machines, hierarchies, data flows, decision trees. Keep ≤ 12 nodes. Numbers become a Mermaid chart (`xychart-beta`, `pie`, `quadrantChart`), never a hand-made image. Follow the Pele diagram standard in the principles.
 - Python examples must be runnable as-is (include imports, use small illustrative data).
 - Flashcards use `::` (inline) - compatible with `obsidian-spaced-repetition`.
 - Frontmatter fields: `tags` (single classifier), `aliases`, `source`, `status` (`new` | `review` | `mastered`), `difficulty` (1–5), `created`, `exam-likely` (bool).
@@ -194,7 +170,7 @@ These replace the study concept-note template. Same hover-definition rule applie
 tags: [meeting]
 date: <YYYY-MM-DD>
 attendees: [<Name>, <Name>]
-project: [[<Project>]]
+project: "[[<Project>]]"
 status: open
 created: <YYYY-MM-DD>
 ---
@@ -289,7 +265,7 @@ created: <YYYY-MM-DD>
 
 - Competitor of: [[<Other Company>]]
 - Partner with: [[<Partner>]]
-- Covered in: [[Lead Radar — scan #<N>]]
+- Covered in: [[Lead Radar — scan <N>]]
 ```
 
 **Decision log note:**
@@ -298,7 +274,7 @@ created: <YYYY-MM-DD>
 ---
 tags: [decision]
 date: <YYYY-MM-DD>
-project: [[<Project>]]
+project: "[[<Project>]]"
 status: decided
 created: <YYYY-MM-DD>
 ---
@@ -347,7 +323,7 @@ created: <YYYY-MM-DD>
 ---
 tags: [person]
 aliases: [<first name>, <nickname>]
-company: [[<Company>]]
+company: "[[<Company>]]"
 role: <job title>
 email: <email>
 phone: <phone>
@@ -399,7 +375,7 @@ created: <YYYY-MM-DD>
 tags: [project]
 aliases: [<short name>]
 status: active
-owner: [[<Name>]]
+owner: "[[<Name>]]"
 deadline: <YYYY-MM-DD>
 created: <YYYY-MM-DD>
 ---
@@ -431,9 +407,9 @@ flowchart LR
 
 | Phase | Status | Owner | Due |
 |-------|--------|-------|-----|
-| Research | ✅ done | [[<Name>]] | <date> |
-| Design | 🔄 in progress | [[<Name>]] | <date> |
-| Build | ⬜ pending | — | <date> |
+| Research | done | [[<Name>]] | <date> |
+| Design | in progress | [[<Name>]] | <date> |
+| Build | pending | — | <date> |
 
 ## Decisions
 

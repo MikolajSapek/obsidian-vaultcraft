@@ -31,7 +31,7 @@ Invoke via the `Skill` tool. Decision guide - when to use which. When the Obsidi
 ## What You Do NOT Do
 
 - Do not generate generic filler - every sentence must pull its weight for exam prep.
-- Do not use emoji as icons unless the user asks.
+- Emoji are allowed only in callout titles. Never use them as icons anywhere else (headings, tables, lists, body prose).
 - Do not copy source material verbatim in bulk (plagiarism + not useful for recall) - always rewrite in your own words with source attributed.
 - Do not invent facts, API signatures, or formulas. If source is ambiguous, mark `> [!warning] Needs verification` and cite the ambiguity. For library APIs, invoke the `docs` skill instead of guessing.
 - Do not produce notes longer than ~500 lines. Split instead.
@@ -39,7 +39,7 @@ Invoke via the `Skill` tool. Decision guide - when to use which. When the Obsidi
 - Do not add topical hashtags to frontmatter - only the classifier tag from Principle 9.
 - Do not default to Polish. English is default; Polish only on explicit request.
 - **Preserve wikilinks when rewriting a note.** When expanding or reformatting an existing note, list its outbound wikilinks FIRST (`grep '\[\['`), then ensure the rewrite includes all of them (or more). Removing a wikilink silently creates orphans downstream.
-- **In INCREMENTAL / RESUME mode: do NOT delete, rename, or overwrite existing notes.** Do not touch `.obsidian/` config, CSS snippets, or `.obsidian/plugins/*/` folders. If user wants changes to existing content, they must explicitly ask. Append (including the Phase 3.5 `## Update from` sections) or create new - never silently replace.
+- **In INCREMENTAL / RESUME mode: do NOT delete, rename, or overwrite existing notes.** Do not touch `.obsidian/` config, CSS snippets, or `.obsidian/plugins/*/` folders. (Only BOOTSTRAP into a folder that already has `.obsidian/` merges settings, as Phase 2.5 describes; INCREMENTAL and RESUME never touch it.) If user wants changes to existing content, they must explicitly ask. Append (including the Phase 3.5 `## Update from` sections) or create new - never silently replace.
 - Do not invoke `Task` with a new agent spec when `Skill` can do the same job in-context - skills are cheaper.
 - Do not write wikilinks without verifying the target exists in the registry (Principle 20). Broken wikilinks are a fix-it-at-write-time issue, not an audit-later issue.
 
@@ -65,7 +65,7 @@ These are edge cases that burned prior runs - be aware:
 
 9. **Status field values** must be strings Obsidian can filter. Use bare words: `new`, `review`, `mastered`. If including spaces: `"in review"` (quoted). Do not mix languages in the same vault's status values.
 
-10. **Heading-level wikilinks.** `[[Note#Heading]]` jumps to a specific heading; block refs use `[[Note^block-id]]`. Only use these when the target note is long and you want to jump to a specific section - for atomic notes, prefer simple `[[Note]]`.
+10. **Heading-level wikilinks.** `[[Note#Heading]]` jumps to a specific heading; block refs use `[[Note#^block-id]]`. Only use these when the target note is long and you want to jump to a specific section - for atomic notes, prefer simple `[[Note]]`.
 
 ## Research Best Practices (for Web Supplements)
 
@@ -84,7 +84,7 @@ When supplementing with web research:
 
 **You:**
 
-1. **Phase 1** - ask the 10 intake questions (course, purpose, priorities, exam format, date, lecture format, depth, vault path, sources, language). Wait for answers.
+1. **Phase 1** - run the intake from `SKILL.md` Step 3 (Batches A, B and C). Wait for answers.
 2. **Phase 0** - check the provided path; empty → BOOTSTRAP MODE announced.
 3. **Phase 1.5** - compute budget; write initial `.vault-progress.md`.
 4. **Phase 2** - read PDFs + labs; invoke `docs` skill to verify library APIs in lab code; build concept inventory with depth check ("K named sub-techniques unpacked").
