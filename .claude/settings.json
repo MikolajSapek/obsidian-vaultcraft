@@ -1,0 +1,50 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(git checkout -- *)",
+      "Bash(git clean *)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f *)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git reset --hard *)",
+      "Edit(./.claude/**)",
+      "Edit(./.github/**)",
+      "Edit(./.github/CODEOWNERS)",
+      "Edit(./CODEOWNERS)",
+      "Edit(./scripts/check-plugin-release.mjs)",
+      "Edit(./scripts/check.sh)",
+      "Edit(./skill/**)",
+      "Read(./docs/HANDOFF.md)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/on-stop.sh"
+            ]
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/cloud-guard.sh"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
