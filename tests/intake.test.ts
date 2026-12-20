@@ -89,6 +89,20 @@ describe('validateIntake', () => {
       expect(errorsOf(valid({ outputFolder: f }))).toEqual([expect.stringMatching(/folder/i)]);
     });
 
+  it('names the vault config folder it was given, not a hardcoded one', () => {
+    const r = validateIntake(valid({ outputFolder: '.config/x', sources: ['.config/a.pdf'] }), '.config');
+    if (r.ok) throw new Error('expected failure');
+    expect(r.errors).toHaveLength(2);
+    for (const e of r.errors) {
+      expect(e).toContain('.config');
+      expect(e).not.toContain('.obsidian');
+    }
+  });
+
+  it('does not name a config folder when none is given', () => {
+    for (const e of errorsOf(valid({ outputFolder: '.x/y' }))) expect(e).not.toContain('.obsidian');
+  });
+
   it('rejects ".." in a source', () => {
     expect(errorsOf(valid({ sources: ['../secret.pdf'] }))).toEqual([expect.stringMatching(/source/i)]);
   });
