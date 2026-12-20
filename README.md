@@ -2,7 +2,7 @@
 
 Turn your slides, lecture notes, papers and project documents into a linked, visual study vault inside Obsidian, built by Claude Code or Codex on your computer, or by your own API key.
 
-**Version 0.1.6** · Desktop only · Apache-2.0
+**Version 0.1.7** · Desktop only · Apache-2.0
 
 ![vaultcraft builds a study vault on the desktop; the finished vault opens in Obsidian on any device](https://raw.githubusercontent.com/MikolajSapek/obsidian-vaultcraft/main/docs/images/promo/hero.gif)
 

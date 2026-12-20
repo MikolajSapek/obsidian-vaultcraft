@@ -1,7 +1,7 @@
 {
   "id": "vaultcraft",
   "name": "vaultcraft",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "minAppVersion": "1.11.4",
   "description": "Turn your slides, notes and papers into a linked study vault. Runs on Claude Code, Codex or your own API key.",
   "author": "Mikolaj Pawel Sapek",
