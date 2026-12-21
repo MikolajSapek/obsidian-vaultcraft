@@ -211,7 +211,7 @@ export class VaultcraftWizard extends Modal implements StepCtx {
     }
     const s = this.current;
     const draft = { ...s.intake, sources: sourcePaths(s, s.intake.outputFolder.trim()) };
-    const result = validateIntake(draft);
+    const result = validateIntake(draft, this.app.vault.configDir);
     if (!result.ok) {
       this.commit({ ...goToStep(s, firstErrorStep(result.errors)), errors: result.errors }, true);
       return;

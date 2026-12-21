@@ -93,8 +93,11 @@ export function normaliseFolder(raw: string): string {
   return nfkc(raw).trim().replace(/\\/g, '/').replace(/\/+/g, '/').replace(/^\/|\/$/g, '');
 }
 
-/** First problem with a vault-relative path, or null. `label` is e.g. "Output folder". */
-export function pathError(label: string, raw: string): string | null {
+/**
+ * First problem with a vault-relative path, or null. `label` is e.g. "Output folder".
+ * `configDir` is the vault's configuration folder (app.vault.configDir), named in the message when known.
+ */
+export function pathError(label: string, raw: string, configDir = ''): string | null {
   const s = nfkc(raw);
   if (CONTROL.test(s)) return `${label} contains control characters.`;
   const unified = s.trim().replace(/\\/g, '/');
@@ -103,7 +106,8 @@ export function pathError(label: string, raw: string): string | null {
   }
   const segs = unified.split('/').filter((x) => x !== '');
   if (segs.some((seg) => seg.startsWith('.'))) {
-    return `${label} must not contain ".." or hidden segments such as .obsidian.`;
+    const example = configDir.trim() === '' ? '' : ` such as ${configDir.trim()}`;
+    return `${label} must not contain ".." or hidden segments${example}.`;
   }
   if (WIN_UNSAFE.test(unified) || segs.some((seg) => /[. ]$/.test(seg))) {
     return `${label} must not contain any of : * ? " < > | or segments ending in "." or a space.`;
@@ -145,11 +149,11 @@ function deadlineError(deadline: string, rawHasControl: boolean): string[] {
 }
 
 /** Normalise and check an intake. Returns a new object, never mutates input. */
-export function validateIntake(input: Intake): ValidationResult {
+export function validateIntake(input: Intake, configDir = ''): ValidationResult {
   const text = (v: string): string => nfkc(v).trim();
   const rawSources = input.sources.map(nfkc).filter((s) => s.trim() !== '');
   const sourceErrors = dedupe(
-    rawSources.map((s) => pathError('Source', s)).filter((e): e is string => e !== null),
+    rawSources.map((s) => pathError('Source', s, configDir)).filter((e): e is string => e !== null),
   );
   const sources = dedupe(rawSources.map(normaliseFolder));
   const styles: string[] = dedupe(input.styles.map((s) => text(s)));
@@ -161,7 +165,7 @@ export function validateIntake(input: Intake): ValidationResult {
     priorityTopics: text(input.priorityTopics),
   };
   const folderErr = outputFolder === '' && !CONTROL.test(nfkc(input.outputFolder))
-    ? 'Output folder is required.' : pathError('Output folder', input.outputFolder);
+    ? 'Output folder is required.' : pathError('Output folder', input.outputFolder, configDir);
   const errors = [
     ...(base.name === '' ? ['Name is required.'] : []),
     ...textErrors([

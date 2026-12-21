@@ -49,7 +49,7 @@ export function isEngine(value: unknown): value is EngineId {
  */
 export function sanitizeOutputParent(raw: string, configDir = ''): string {
   const trimmed = raw.trim().replace(/\\/g, '/').replace(/\/+$/, '');
-  if (!trimmed || trimmed.startsWith('/') || pathError('Output folder', trimmed) !== null) return DEFAULT_SETTINGS.defaultOutputParent;
+  if (!trimmed || trimmed.startsWith('/') || pathError('Output folder', trimmed, configDir) !== null) return DEFAULT_SETTINGS.defaultOutputParent;
   const cfg = configDir.trim().toLowerCase();
   if (cfg && trimmed.split('/').some((part) => part.toLowerCase() === cfg)) return DEFAULT_SETTINGS.defaultOutputParent;
   return trimmed;
